@@ -1,6 +1,6 @@
 # 🏔️ Na horách
 
-Malá rozhodovací hra na mobil. Tři dny na horách, lyže, běžky, bufet, hospoda, pivíčko, malé sladké nápoje – a jedno prkno, na které bys neměl lézt.
+Malá rozhodovací hra na mobil. Zuzana, její kluk Maty a kamarád Milan jedou na tři dny na hory: lyže, běžky, bufet, hospoda, pivíčko, malé sladké nápoje – a jedno prkno, na které by Zuzana neměla lézt.
 
 **Hrát:** https://picicka.github.io/nahorach/
 

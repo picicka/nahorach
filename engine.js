@@ -106,18 +106,18 @@ function ending(g, why) {
          text: 'Nálada na nule. Balíš kufr a odjíždíš. V Praze je břečka, plus čtyři a v práci se ptají, jaké byly hory.' },
     p: { e: '🧽', title: 'Došly prachy',
          text: 'Peněženka je prázdná. Do konce pobytu myješ na chatě půllitry. Aspoň je vidíš zblízka.' },
-    h: { e: '😴', title: 'Usnul jsi v lyžárně',
-         text: 'Hladinka přetekla. Našli tě ráno v lyžárně, jak objímáš cizí lyžáky a říkáš jim Mileno.' },
+    h: { e: '😴', title: 'Usnula jsi v lyžárně',
+         text: 'Hladinka přetekla. Našli tě ráno v lyžárně, jak objímáš cizí lyžáky a říkáš jim Maty.' },
   };
   if (why !== 'win') return { ...E[why], win: false };
-  if (g.sadra && g.h >= 50) return { win: true, e: '👑', title: 'Král après-ski se sádrou',
+  if (g.sadra && g.h >= 50) return { win: true, e: '👑', title: 'Královna après-ski se sádrou',
     text: 'Levá ruka v sádře, pravá na půllitru. Sněžilo, svítilo, teklo. Takhle vypadá dokonalá dovolená s jednou končetinou mimo provoz.' };
-  if (g.sadra) return { win: true, e: '🦴', title: 'Jednoruký horal',
-    text: 'Rozstříštěná zlomenina levé ruky, ale jinak se vracíš celý. Na snowboard už nikdy. Tedy do příští zimy.' };
+  if (g.sadra) return { win: true, e: '🦴', title: 'Jednoruká horalka',
+    text: 'Rozstříštěná zlomenina levé ruky, ale jinak se vracíš celá. Na snowboard už nikdy. Tedy do příští zimy.' };
   if (g.pivo + g.panak >= 6) return { win: true, e: '🍻', title: 'Obě ruce na půllitru',
-    text: 'Snowboardu ses vyhnul a obě ruce využil naplno. Lyže viděly sníh, játra viděla všechno.' };
+    text: 'Snowboardu ses vyhnula a obě ruce využila naplno. Lyže viděly sníh, játra viděla všechno.' };
   return { win: true, e: '🏔️', title: 'Obě ruce celé',
-    text: 'Snowboardu ses vyhnul. Rozumné. Trochu nudné, ale rozumné. Ortoped ti posílá pohled.' };
+    text: 'Snowboardu ses vyhnula. Rozumné. Trochu nudné, ale rozumné. Ortoped ti posílá pohled.' };
 }
 
 const ENGINE = { newGame, nextCard, choose, DAYS, SLOTS };

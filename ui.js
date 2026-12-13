@@ -160,7 +160,7 @@
     $('#endTitle').textContent = typo(o.title);
     $('#endText').textContent = typo(o.text);
     const lines = [
-      `📅 ${o.win ? 'Vydržel jsi všechny 3 dny' : `Skončil jsi ${g.day}. den ze 3`}`,
+      `📅 ${o.win ? 'Vydržela jsi všechny 3 dny' : `Skončila jsi ${g.day}. den ze 3`}`,
       `🍺 Pivíček: ${g.pivo}`,
       `🥃 Malých sladkých: ${g.panak}`,
       g.sadra ? '🦴 Zlomených rukou: 1 (levá, rozstříštěná)' : '🦴 Zlomených rukou: 0 (zatím)',
