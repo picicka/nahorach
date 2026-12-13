@@ -468,6 +468,13 @@ anim("lyzar", { w: 7, h: 6, fps: 4 },
   frame(hline(1, 5, 6, "d"), px(2, 3, "d"), px(1, 4, "d")),
   frame(hline(0, 5, 6, "d"), px(5, 3, "d"), px(6, 4, "d")))
 
+// noční sova: letí čelem, mává křídly
+const kridla = (y) => [line(5, 5, 1, y, "n", 2), line(11, 5, 15, y, "n", 2), px(0, y, "N"), px(16, y, "N"), px(3, Math.round((5 + y) / 2) + 1, "N"), px(13, Math.round((5 + y) / 2) + 1, "N")]
+anim("sova", { w: 17, h: 10, outline: "k", fps: 6 },
+  frame(...kridla(1)), frame(...kridla(4)), frame(...kridla(8)), frame(...kridla(4)),
+  circ(8, 5, 3, "n"), rect(7, 6, 3, 3, "T"), px(8, 7, "n"), px(6, 1, "n"), px(10, 1, "n"),
+  rect(6, 3, 2, 2, "y"), rect(9, 3, 2, 2, "y"), px(7, 4, "k"), px(9, 4, "k"), px(8, 5, "o"))
+
 // pivní zátka: točí se ve vzduchu
 anim("zatka", { w: 7, h: 7, fps: 8 },
   frame(circ(3, 3, 3, "y"), ring(3, 3, 3, "Y"), rect(2, 2, 3, 3, "r"), px(2, 2, "w")),

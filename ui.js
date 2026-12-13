@@ -333,9 +333,29 @@
     SFX.play(o.win ? 'win' : 'lose');
     const run = g;
     lines.forEach((_, n) => setTimeout(() => { if (g === run && !$('#end').classList.contains('hidden')) SFX.play('tick'); }, 500 + n * 400));
+    $('#endWho').classList.toggle('hidden', !g.shared);
+    $('#btnShare').classList.toggle('hidden', !!g.shared);
+    $('#btnAgain').textContent = g.shared ? 'Zkusit to taky' : 'Ještě jednou';
+  }
+
+  // Výsledek se dá poslat v odkazu: ?v=důvod.sádra.hladinka.piva.malé.den
+  const shareUrl = () => {
+    const o = g.over, why = o.win ? 'w' : 'knph'.split('').find(s => (s === 'h' ? g.h >= 100 : g[s] <= 0)) || 'n';
+    return `${location.origin}${location.pathname}?v=${[why, g.sadra ? 1 : 0, g.h, g.pivo, g.panak, g.day].join('.')}`;
+  };
+  function showShared(v) {
+    const [why, sadra, h, pivo, panak, day] = v.split('.');
+    if (!/^[wknph]$/.test(why)) return false;
+    const num = (x, max) => Math.max(0, Math.min(max, parseInt(x, 10) || 0));
+    g = { shared: true, sadra: sadra === '1', h: num(h, 100), pivo: num(pivo, 99), panak: num(panak, 99), day: Math.max(1, num(day, ENGINE.DAYS)) };
+    g.over = ENGINE.ending(g, why === 'w' ? 'win' : why);
+    if (g.over.win) { document.body.dataset.day = 3; document.body.dataset.ph = 'hospoda'; }
+    showEnd();
+    return true;
   }
 
   function start() {
+    if (location.search) history.replaceState(null, '', location.pathname);
     g = ENGINE.newGame();
     lastPhase = '';
     document.body.dataset.day = 1;
@@ -350,7 +370,7 @@
   $('#btnAgain').onclick = start;
   $('#btnShare').onclick = async () => {
     const text = typo(`Na horách: ${g.over.title}. Pivíček ${g.pivo}, malých sladkých ${g.panak}, zlomených rukou ${g.sadra ? 1 : 0}.`);
-    const data = { text, url: location.href.split('#')[0] };
+    const data = { text, url: shareUrl() };
     try {
       if (navigator.share) await navigator.share(data);
       else {
@@ -360,5 +380,6 @@
     } catch (_) { /* sdílení zrušeno */ }
   };
 
-  if (location.hash === '#hra') start();
+  const shared = new URLSearchParams(location.search).get('v');
+  if (shared && showShared(shared)) { /* výsledek z odkazu */ } else if (location.hash === '#hra') start();
 })();

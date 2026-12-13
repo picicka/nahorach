@@ -131,5 +131,5 @@ function ending(g, why) {
     text: 'Snowboardu ses vyhnula. Rozumné. Trochu nudné, ale rozumné. Ortoped ti posílá pohled.' };
 }
 
-const ENGINE = { newGame, nextCard, choose, DAYS, SLOTS };
+const ENGINE = { newGame, nextCard, choose, ending, DAYS, SLOTS };
 if (typeof module !== 'undefined') module.exports = ENGINE;

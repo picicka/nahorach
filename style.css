@@ -61,6 +61,20 @@ body[data-ph="hospoda"] :is(#hillsbg, #hills .act) { filter: brightness(.6) satu
 @keyframes kabx { from { left: -24px; } to { left: 480px; } }
 @keyframes kaby { from { top: 122px; } to { top: 59px; } }
 #kour { --n: 10; --ms: 200ms; left: 348px; top: 78px; width: 30px; height: 42px; background-image: url(img/kour.png); }
+/* v noci lanovka stojí a nad údolím létá sova */
+body[data-ph="hospoda"] .kab { animation-play-state: paused; }
+#sova {
+  --n: 4; --ms: 160ms; width: 57px; height: 36px; left: -60px; top: 40px; background-image: url(img/sova.png); opacity: 0;
+  animation: spr .64s steps(4, jump-none) infinite, sova 12s infinite;
+}
+body[data-ph="hospoda"] #sova { opacity: 1; }
+@keyframes sova {
+  0% { left: -60px; top: 60px; animation-timing-function: steps(14); }
+  14% { left: 90px; top: 18px; animation-timing-function: steps(14); }
+  28% { left: 230px; top: 66px; animation-timing-function: steps(12); }
+  40% { left: 350px; top: 30px; animation-timing-function: steps(12); }
+  52%, 100% { left: 500px; top: 54px; }
+}
 #okna { --n: 4; --ms: 330ms; left: 309px; top: 165px; width: 51px; height: 24px; background-image: url(img/okna.png); opacity: 0; transition: opacity .6s steps(3); }
 body[data-ph="hospoda"] #okna { opacity: 1; }
 #lyzar {
@@ -284,6 +298,7 @@ body.shake main { animation: shake .5s steps(5); }
 }
 
 /* ── konec: zátky, vločky, mráček ── */
+.who { padding: 3px 10px; background: var(--ink); border: 3px solid #fff; font-size: 16px; }
 #confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 #confetti i { position: absolute; top: -30px; width: 21px; height: 21px; animation: konf steps(50) 3 both; }
 #confetti b { --n: 4; --ms: 110ms; width: 100%; height: 100%; background-image: url(img/zatka.png); }
