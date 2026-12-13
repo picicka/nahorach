@@ -1,0 +1,10 @@
+#!/bin/sh
+# Postaví pixelovou grafiku a zkopíruje ji do ../img (ikony aplikace zvětší bez vyhlazení).
+set -e
+cd "$(dirname "$0")"
+node "${PXL:-$HOME/.claude/skills/pxl-pixel-art/bin/pxl.js}" build nahorach.px.js "$@"
+mkdir -p ../img
+cp out/sprites/*.png ../img/
+cp out/scenes/pozadi.png ../img/
+for s in 180 192 512; do magick out/scenes/ikona.png -filter point -resize ${s}x${s} ../img/ikona-$s.png; done
+cp out/scenes/ikona.png ../img/ikona-32.png

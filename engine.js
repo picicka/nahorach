@@ -69,7 +69,8 @@ function nextCard(g) {
 function choose(g, card, side) {
   const o = card[side];
   const before = { k: g.k, n: g.n, p: g.p, h: g.h };
-  let text = o.t || '';
+  // tH = varianta textu, když už má hrdinka upito (hladinka 50+)
+  let text = (g.h >= 50 && o.tH) || o.t || '';
   let fracture = false;
 
   if (o.snb) {
@@ -95,9 +96,18 @@ function choose(g, card, side) {
   else if (g.n <= 0) g.over = ending(g, 'n');
   else if (g.p <= 0) g.over = ending(g, 'p');
   else if (g.h >= 100) g.over = ending(g, 'h');
+  // poslední karta musí dát najevo, proč hra končí
+  if (g.over) text += ' ' + LAST[g.k <= 0 ? 'k' : g.n <= 0 ? 'n' : g.p <= 0 ? 'p' : 'h'];
 
   return { text, deltas, fracture };
 }
+
+const LAST = {
+  k: 'A v tu chvíli ti došly síly úplně.',
+  n: 'Tohle byla poslední kapka. Nálada je pryč.',
+  p: 'V peněžence zbyl jen účet z bufetu.',
+  h: 'A tohle už bylo o jedno víc, než bylo zdrávo.',
+};
 
 function ending(g, why) {
   const E = {

@@ -1,0 +1,15 @@
+{
+  "name": "Na horách",
+  "short_name": "Na horách",
+  "description": "Malá rozhodovací hra o lyžích, pivíčku a jednom snowboardu.",
+  "lang": "cs",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#24427a",
+  "theme_color": "#24427a",
+  "icons": [
+    { "src": "img/ikona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

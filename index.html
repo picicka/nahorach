@@ -3,26 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#1d3b6e">
+<meta name="theme-color" content="#24427a">
 <title>Na horách</title>
 <meta name="description" content="Malá rozhodovací hra o lyžích, pivíčku a jednom snowboardu.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏔️</text></svg>">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Na horách">
+<link rel="icon" type="image/png" href="img/ikona-32.png">
+<link rel="apple-touch-icon" href="img/ikona-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="day1">
-<div id="sun"></div>
-<div id="snow" aria-hidden="true"></div>
-<div id="hills" aria-hidden="true"></div>
-
 <main>
+  <img id="sun" class="px" src="img/slunce.png" alt="">
+  <div id="hills" aria-hidden="true"></div>
+  <div id="snow" aria-hidden="true"></div>
+
   <section id="start" class="screen">
-    <div class="logo">🏔️</div>
+    <img class="px logo" src="img/ikona-32.png" alt="">
     <h1>Na horách</h1>
     <p class="lead">Jsi Zuzana. Máš tři dny, čtyři ukazatele a&nbsp;jedno prkno, na které bys neměla lézt.</p>
     <ul class="howto">
-      <li>👈 👉 Švihni kartou doleva, nebo doprava.</li>
-      <li>💪 😄 💰 Kondice, nálada a&nbsp;prachy nesmí spadnout na nulu.</li>
-      <li>🍺 Hladinka naopak nesmí přetéct.</li>
+      <li><b>‹ ›</b> Švihni kartou doleva, nebo doprava.</li>
+      <li><img class="px" src="img/i_k.png" alt=""><img class="px" src="img/i_n.png" alt=""><img class="px" src="img/i_p.png" alt=""> Kondice, nálada a&nbsp;prachy nesmí spadnout na nulu.</li>
+      <li><img class="px" src="img/i_h.png" alt=""> Hladinka naopak nesmí přetéct.</li>
     </ul>
     <button id="btnStart" class="big">Vyrazit na hory</button>
   </section>
@@ -30,20 +34,20 @@
   <section id="game" class="screen hidden">
     <header>
       <div id="stats">
-        <div class="stat" data-s="k"><span>💪</span><div class="bar"><i></i></div></div>
-        <div class="stat" data-s="n"><span>😄</span><div class="bar"><i></i></div></div>
-        <div class="stat" data-s="p"><span>💰</span><div class="bar"><i></i></div></div>
-        <div class="stat" data-s="h"><span>🍺</span><div class="bar"><i></i></div></div>
+        <div class="stat" data-s="k"><img class="px" src="img/i_k.png" alt=""><div class="bar"><i></i></div></div>
+        <div class="stat" data-s="n"><img class="px" src="img/i_n.png" alt=""><div class="bar"><i></i></div></div>
+        <div class="stat" data-s="p"><img class="px" src="img/i_p.png" alt=""><div class="bar"><i></i></div></div>
+        <div class="stat" data-s="h"><img class="px" src="img/i_h.png" alt=""><div class="bar"><i></i></div></div>
       </div>
       <div id="where"></div>
-      <div id="badge" class="hidden">🤕 Levá ruka: roztříštěná</div>
+      <div id="badge" class="hidden"></div>
     </header>
 
     <div id="stage">
       <article id="card">
         <div class="hint hint-l"></div>
         <div class="hint hint-r"></div>
-        <div class="emoji"></div>
+        <img class="px pic" id="pic" src="img/hora.png" alt="">
         <p class="text"></p>
         <div class="deltas"></div>
       </article>
@@ -59,7 +63,7 @@
   </section>
 
   <section id="end" class="screen hidden">
-    <div class="logo" id="endEmoji"></div>
+    <img class="px logo" id="endEmoji" src="img/hora.png" alt="">
     <h1 id="endTitle"></h1>
     <p class="lead" id="endText"></p>
     <ul class="howto" id="endList"></ul>
@@ -68,10 +72,12 @@
   </section>
 </main>
 
+<button id="btnMute" aria-label="Zvuk">♪</button>
 <div id="krup" class="hidden">KŘUP!</div>
 
 <script src="cards.js"></script>
 <script src="engine.js"></script>
+<script src="sfx.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>
