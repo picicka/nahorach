@@ -139,3 +139,7 @@ body.shake main { animation: shake .5s; }
 @media (prefers-reduced-motion: reduce) {
   #snow i, .stat.warn, body.shake main { animation: none; }
 }
+
+/* diagnóza po rentgenu zabliká */
+#badge.flash { animation: flash .35s 7 alternate; }
+@keyframes flash { to { background: #b3261e; color: #fff; transform: scale(1.18); } }

@@ -24,7 +24,7 @@ const CARDS = [
     L: { l: 'Ještě pět minut', t: 'Pět minut trvalo do jedenácti. Sjezdovka je rozbitá, ale ty máš krásně vyspáno.', k: 15, n: 5 },
     R: { l: 'Vstávat!', t: 'První lanovka, manšestr jako ze žurnálu. Na svahu ani noha. Je to nádhera a je ti zima úplně všude.', k: -10, n: 15 } },
   { id: 'r6', ph: 'rano', w: 'ok', e: '🎫',
-    t: 'U pokladny zjišťuješ, že permice stojí víc než tvoje první auto.',
+    t: 'U pokladny zjišťuješ, že permice stojí víc, než bude jednou stát tvoje první auto. Tedy jestli si někdy uděláš řidičák.',
     L: { l: 'Jen dopolední', t: 'Dopolední platí do 12:00. V 11:58 stojíš ve frontě na lanovku. Turniket je neúprosný.', p: -10, n: -5 },
     R: { l: 'Celodenní', t: 'Celodenní! Teď musíš jezdit do tmy, aby se to vyplatilo. Stehna podávají stížnost.', p: -20, n: 10, k: -10 } },
 
@@ -202,7 +202,7 @@ const SPECIAL = {
     L: { l: 'Au', t: 'Vezou tě dolů v saních. Lidi z lanovky ti mávají. Máváš zpátky. Pravou. Maty běží vedle saní a nese ti rukavici.' },
     R: { l: 'Au, ale statečně', t: 'Vezou tě dolů v saních. Lidi z lanovky ti mávají. Máváš zpátky. Pravou. Statečně. Maty běží vedle saní a nese ti rukavici.', n: 5 } },
   f2: { id: 'f2', ph: 'uraz', e: '🩻',
-    t: 'Rentgen. Doktor: „Rozstříštěná zlomenina levé ruky. Nádhera. Tohle si vyfotím pro studenty.“',
+    t: 'Rentgen. Doktor: „Roztříštěná zlomenina levé ruky. Nádhera. Tohle si vyfotím pro studenty.“',
     L: { l: 'Bude to dobrý?', t: '„Bude. Šest týdnů sádra. A žádný snowboard.“ To poslední říkat nemusel. Venku mezitím dál sněží a vylezlo sluníčko.', n: 5 },
     R: { l: 'A můžu pivo?', t: '„Zlomenou máte levou. Pijete pravou. Medicína v tom rozpor nevidí.“ Venku mezitím dál sněží a vylezlo sluníčko.', n: 10 } },
 };

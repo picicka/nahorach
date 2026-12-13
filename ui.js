@@ -38,7 +38,11 @@
         el.classList.add('bump');
       }
     }
-    $('#badge').classList.toggle('hidden', !g.sadra);
+    const badge = $('#badge');
+    badge.classList.toggle('hidden', !g.sadra);
+    badge.textContent = g.diag ? '🤕 Levá ruka: roztříštěná' : '🤕 Levá ruka: nějaká divná';
+    if (!g.diag) badge.classList.remove('flash');
+    else if (!badge.classList.contains('flash')) badge.classList.add('flash');
     document.body.className = 'day' + Math.min(g.day, ENGINE.DAYS);
   }
 
@@ -163,7 +167,7 @@
       `📅 ${o.win ? 'Vydržela jsi všechny 3 dny' : `Skončila jsi ${g.day}. den ze 3`}`,
       `🍺 Pivíček: ${g.pivo}`,
       `🥃 Malých sladkých: ${g.panak}`,
-      g.sadra ? '🦴 Zlomených rukou: 1 (levá, rozstříštěná)' : '🦴 Zlomených rukou: 0 (zatím)',
+      g.sadra ? '🦴 Zlomených rukou: 1 (levá, roztříštěná)' : '🦴 Zlomených rukou: 0 (zatím)',
     ];
     $('#endList').innerHTML = lines.map(l => `<li>${typo(l)}</li>`).join('');
     show('end');

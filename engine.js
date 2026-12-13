@@ -83,6 +83,7 @@ function choose(g, card, side) {
   } else {
     for (const s of STATS) if (o[s]) g[s] = clamp(g[s] + o[s]);
   }
+  if (card.id === 'f2') g.diag = true; // diagnóza padne až po rentgenu
   g.pivo += o.pivo || 0;
   g.panak += o.panak || 0;
   if (o.flag) g.flags[o.flag] = true;
@@ -113,7 +114,7 @@ function ending(g, why) {
   if (g.sadra && g.h >= 50) return { win: true, e: '👑', title: 'Královna après-ski se sádrou',
     text: 'Levá ruka v sádře, pravá na půllitru. Sněžilo, svítilo, teklo. Takhle vypadá dokonalá dovolená s jednou končetinou mimo provoz.' };
   if (g.sadra) return { win: true, e: '🦴', title: 'Jednoruká horalka',
-    text: 'Rozstříštěná zlomenina levé ruky, ale jinak se vracíš celá. Na snowboard už nikdy. Tedy do příští zimy.' };
+    text: 'Roztříštěná zlomenina levé ruky, ale jinak se vracíš celá. Na snowboard už nikdy. Tedy do příští zimy.' };
   if (g.pivo + g.panak >= 6) return { win: true, e: '🍻', title: 'Obě ruce na půllitru',
     text: 'Snowboardu ses vyhnula a obě ruce využila naplno. Lyže viděly sníh, játra viděla všechno.' };
   return { win: true, e: '🏔️', title: 'Obě ruce celé',

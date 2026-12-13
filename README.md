@@ -9,7 +9,7 @@ Malá rozhodovací hra na mobil. Zuzana, její kluk Maty a kamarád Milan jedou 
 - Kartu švihni doleva, nebo doprava (případně ťukni na tlačítko, na počítači šipky).
 - 💪 kondice, 😄 nálada a 💰 prachy nesmí spadnout na nulu.
 - 🍺 hladinka nesmí přetéct.
-- Snowboard končí rozstříštěnou zlomeninou levé ruky. Vždycky. Ale sněží dál, sluníčko svítí a pije se pravou.
+- Snowboard končí roztříštěnou zlomeninou levé ruky. Vždycky. Ale sněží dál, sluníčko svítí a pije se pravou.
 
 ## Vývoj
 
