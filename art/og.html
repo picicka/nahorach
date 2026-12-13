@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- Náhledový obrázek pro sdílení odkazu (1200×630). Vykreslí ho art/build.sh do img/og.png. -->
+<html lang="cs"><meta charset="utf-8">
+<style>
+@font-face { font-family: J; src: url(../fonts/jersey15-latin.woff2); unicode-range: U+0000-00FF; }
+@font-face { font-family: J; src: url(../fonts/jersey15-latin-ext.woff2); unicode-range: U+0100-02FF; }
+* { margin: 0; box-sizing: border-box; }
+body::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 96px; background: #fff; }
+body { width: 1200px; height: 630px; overflow: hidden; position: relative; font-family: J; color: #fff;
+  background: linear-gradient(#2f6fd0 0 22%, #4a8ce0 22% 44%, #6aa8ec 44% 62%, #8fc4f0 62% 100%); }
+.hills { position: absolute; left: -40px; bottom: 96px; width: 1280px; height: 720px; image-rendering: pixelated; }
+.sun { position: absolute; right: 440px; top: 200px; width: 120px; width: 168px; image-rendering: pixelated; }
+.box { position: absolute; z-index: 2; left: 50%; bottom: 22px; transform: translateX(-50%); white-space: nowrap; display: flex; gap: 24px; align-items: center; padding: 14px 32px 14px 14px;
+  background: #1b1f3b; border: 8px solid #fff; box-shadow: 0 12px 0 rgba(15, 20, 48, .5); }
+.box img { width: 160px; height: 160px; image-rendering: pixelated; border: 6px solid #fff; }
+h1 { font-size: 104px; font-weight: 400; line-height: .9; color: #ffd23f; text-shadow: 6px 6px 0 #a3323c; }
+p { font-size: 38px; line-height: 1; margin-top: 8px; }
+i { position: absolute; background: #fff; }
+</style>
+<img class="hills" src="../img/pozadi.png">
+<div class="box"><img src="../img/ikona-32.png"><div><h1>Na horách</h1><p>Lyže, pivíčko a&nbsp;jedno prkno, na které Zuzana neměla lézt.</p></div></div>
+<script>
+let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+for (let n = 0; n < 60; n++) { const f = document.createElement('i'), z = r() < .5 ? 8 : 16;
+  f.style.cssText = `left:${Math.floor(r() * 150) * 8}px;top:${Math.floor(r() * 79) * 8}px;width:${z}px;height:${z}px;opacity:${.5 + r() * .5}`;
+  document.body.appendChild(f); }
+</script>

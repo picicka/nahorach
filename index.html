@@ -5,7 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#24427a">
 <title>Na horách</title>
-<meta name="description" content="Malá rozhodovací hra o lyžích, pivíčku a jednom snowboardu.">
+<meta name="description" content="Zuzana, tři dny na horách, pivíčko a&nbsp;jedno prkno, na které neměla lézt. Malá rozhodovací hra na mobil.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:url" content="https://picicka.github.io/nahorach/">
+<meta property="og:title" content="Na horách">
+<meta property="og:description" content="Zuzana, tři dny na horách, pivíčko a&nbsp;jedno prkno, na které neměla lézt. Malá rozhodovací hra na mobil.">
+<meta property="og:image" content="https://picicka.github.io/nahorach/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pixelové hory s chatou a lanovkou, nápis Na horách">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Na horách">
 <link rel="icon" type="image/png" href="img/ikona-32.png">
@@ -13,9 +23,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
 </head>
-<body class="day1">
+<body data-day="1" data-ph="rano">
 <main>
+  <div id="stars" aria-hidden="true"></div>
   <img id="sun" class="px" src="img/slunce.png" alt="">
+  <img id="moon" class="px" src="img/mesic.png" alt="">
   <div id="hills" aria-hidden="true"></div>
   <div id="snow" aria-hidden="true"></div>
 
@@ -40,6 +52,9 @@
         <div class="stat" data-s="h"><img class="px" src="img/i_h.png" alt=""><div class="bar"><i></i></div></div>
       </div>
       <div id="where"></div>
+      <div id="timeline" aria-hidden="true">
+        <img class="px" src="img/budik.png" alt=""><img class="px" src="img/lyze.png" alt=""><img class="px" src="img/polivka.png" alt=""><img class="px" src="img/lanovka.png" alt=""><img class="px" src="img/piva.png" alt="">
+      </div>
       <div id="badge" class="hidden"></div>
     </header>
 

@@ -46,6 +46,7 @@ const SFX = (() => {
       tone(160, 0, 0.3, { vol: 0.12, to: 45 });
       seq([392, 370, 349, 330], 0.16, { type: 'triangle', vol: 0.07 });
     },
+    phase: () => seq([659, 880], 0.07, { type: 'triangle', vol: 0.07 }),
     day: () => seq([392, 523, 659, 784], 0.09, { type: 'triangle', vol: 0.08 }),
     win: () => seq([523, 659, 784, 0, 784, 1047], 0.11),
     lose: () => seq([392, 330, 262, 196], 0.2, { type: 'sawtooth', vol: 0.05 }),

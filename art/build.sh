@@ -8,3 +8,7 @@ cp out/sprites/*.png ../img/
 cp out/scenes/pozadi.png ../img/
 for s in 180 192 512; do magick out/scenes/ikona.png -filter point -resize ${s}x${s} ../img/ikona-$s.png; done
 cp out/scenes/ikona.png ../img/ikona-32.png
+# náhled pro sdílení odkazu
+CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
+"$CHROME" --headless=new --disable-gpu --hide-scrollbars --window-size=1200,630 --virtual-time-budget=2000 \
+  --screenshot="$PWD/../img/og.png" "file://$PWD/og.html" 2>/dev/null

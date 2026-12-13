@@ -6,7 +6,17 @@
     .replace(/(?<=^|[\s(„])([ksvzouaiKSVZOUAI]) /g, '$1' + NB)
     .replace(/(\d) (?=[\p{L}%])/gu, '$1' + NB);
 
-  const PHASE = { rano: 'ráno', svah: 'na svahu', bufet: 'u bufetu', hospoda: 'večer v hospodě', uraz: 'úraz', den: 'nový den' };
+  // část dne: popisek a pozice na časové ose (0–4)
+  const PHASE = {
+    den: { t: 'Nový den', i: 0 },
+    rano: { t: 'Ráno', i: 0 },
+    svah: { t: 'Dopoledne na svahu', ts: 'Dopoledne pod svahem', i: 1 },
+    bufet: { t: 'Poledne u bufetu', i: 2 },
+    odpo: { t: 'Odpoledne na svahu', ts: 'Odpoledne pod svahem', i: 3 },
+    hospoda: { t: 'Večer v hospodě', i: 4 },
+    uraz: { t: 'Úraz' },
+  };
+  let lastPhase = '';
   // emoji z karet → pixelový obrázek v img/
   const PIC = {
     '🎿': 'lyze', '🏂': 'snowboard', '⛷️': 'bezky', '⏰': 'budik', '🎫': 'permice', '🚿': 'sprcha', '👟': 'bota',
@@ -55,7 +65,26 @@
     badge.innerHTML = icon('i_sadra') + (g.diag ? ' Levá ruka: roztříštěná' : ' Levá ruka: nějaká divná');
     if (!g.diag) badge.classList.remove('flash');
     else if (!badge.classList.contains('flash')) badge.classList.add('flash');
-    document.body.className = 'day' + Math.min(g.day, ENGINE.DAYS);
+    document.body.dataset.day = Math.min(g.day, ENGINE.DAYS);
+  }
+
+  // Zvýrazní část dne: obloha, slunce/měsíc, časová osa a cinknutí při změně.
+  function setPhase() {
+    const key = cur.ph === 'svah' && g.slot - 1 === 3 ? 'odpo' : cur.ph;
+    const ph = PHASE[key];
+    const label = (g.sadra && ph.ts) || ph.t;
+    $('#where').textContent = typo(`Den ${g.day} · ${label.toLowerCase()}`);
+    if (key !== 'uraz') {
+      document.body.dataset.ph = key === 'den' ? 'rano' : key;
+      document.querySelectorAll('#timeline img').forEach((el, i) => {
+        el.classList.toggle('past', i < ph.i);
+        el.classList.toggle('now', i === ph.i);
+      });
+    }
+    const id = `${g.day}-${key}`;
+    if (id === lastPhase) return;
+    lastPhase = id;
+    if (!cur.info && key !== 'uraz') SFX.play('phase');
   }
 
   function resetCard() {
@@ -74,8 +103,7 @@
     if (cur.info) SFX.play('day');
     mode = 'card';
     renderStats();
-    const ph = cur.ph === 'svah' && g.sadra ? 'pod svahem' : PHASE[cur.ph];
-    $('#where').textContent = `Den ${g.day}${NB}·${NB}${ph}`;
+    setPhase();
     card.classList.remove('result');
     $('#pic').src = src(cur.e);
     card.querySelector('.text').textContent = typo(cur.t);
@@ -195,6 +223,7 @@
 
   function start() {
     g = ENGINE.newGame();
+    lastPhase = '';
     show('game');
     showCard();
   }
