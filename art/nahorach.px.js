@@ -329,8 +329,6 @@ scene("pozadi", { w: 160, h: 90 },
   poly([124, 28, 120, 34, 124, 33, 127, 32], "w"),
   // lanovka
   line(0, 40, 160, 20, "d"), rect(54, 32, 2, 30, "d"), rect(52, 32, 6, 1, "d"), rect(128, 23, 2, 34, "d"), rect(126, 23, 6, 1, "d"),
-  vline(86, 29, 4, "d"), rect(83, 33, 7, 6, "r"), rect(84, 34, 5, 2, "s"), hline(83, 38, 7, "R"),
-  vline(22, 37, 4, "d"), rect(19, 41, 7, 6, "o"), rect(20, 42, 5, 2, "s"), hline(19, 46, 7, "O"),
   // přední svahy
   poly([0, 62, 30, 54, 60, 60, 90, 52, 125, 58, 160, 62, 160, 90, 0, 90], "W"),
   poly([0, 72, 40, 64, 80, 70, 120, 63, 160, 72, 160, 90, 0, 90], "w"),
@@ -340,18 +338,158 @@ scene("pozadi", { w: 160, h: 90 },
   rect(100, 50, 22, 13, "n"), rect(100, 60, 22, 3, "N"), hline(100, 54, 22, "N"), hline(100, 57, 22, "N"),
   poly([97, 51, 111, 41, 125, 51], "R"), poly([98, 50, 111, 41, 124, 50, 124, 48, 111, 39, 98, 48], "w"),
   rect(117, 40, 3, 6, "d"), rect(116, 39, 5, 1, "w"),
-  px(118, 36, "w"), px(119, 35, "w"), px(119, 33, "w"), px(120, 32, "w"), px(120, 30, "W"), px(121, 28, "W"),
   rect(103, 55, 4, 4, "y"), vline(105, 55, 4, "N"), rect(115, 55, 4, 4, "y"), vline(117, 55, 4, "N"),
   rect(109, 56, 4, 7, "N"), px(112, 59, "y"), rect(107, 63, 8, 1, "W"),
   // lesy
   stamp("_smrk", 6, 50), stamp("_smrk", 13, 53), stamp("_smrcek", 21, 58), stamp("_smrk", 64, 49), stamp("_smrcek", 72, 54),
   stamp("_smrk", 128, 47), stamp("_smrk", 135, 50), stamp("_smrcek", 94, 57), stamp("_smrk", 150, 53), stamp("_smrcek", 144, 58),
   stamp("_smrcek", 36, 58), stamp("_smrk", 43, 56),
-  // lyžař a sněhulák
-  rect(70, 64, 2, 3, "r"), px(70, 63, "p"), px(71, 63, "p"), hline(68, 67, 6, "d"),
+  // sněhulák
   circ(30, 70, 2, "W"), circ(30, 67, 1, "W"), px(30, 67, "k"),
   // závěje vepředu
   hline(10, 76, 14, "W"), hline(60, 80, 20, "W"), hline(110, 77, 16, "W"), hline(135, 84, 12, "W"), hline(30, 86, 18, "W"))
+
+// ───────── animace (pásy snímků v out/anims) ─────────
+// Zuzana na prkně: jeden dílek, který se při pádu otáčí
+sprite("_zuz", `
+  ...rr....
+  ..rrrr...
+  ..pppp...
+  ..pkpk...
+  .vvvvv...
+  pvvvvvp..
+  .vvvvv...
+  ..BBB....
+  ..B.B....
+  ooooooooO`)
+
+anim("pad", { w: 22, h: 22, outline: "k", fps: 9, loop: false, frames: 9 }, (c) => {
+  const f = c.frame
+  // svah
+  c.poly([0, 15, 22, 19, 22, 22, 0, 22], "w"); c.line(0, 15, 22, 19, "W")
+  const pose = [[1, 4, 8], [4, 5, 8], [7, 5, 35], [8, 1, 100], [9, 1, 170], [9, 6, 200]][f]
+  if (pose) c.stamp("_zuz", pose[0], pose[1], { rot: pose[2] })
+  if (f === 1) { c.px(2, 14, "W"); c.px(1, 13, "w") }
+  if (f === 2) { c.px(6, 15, "w"); c.px(5, 14, "w"); c.px(4, 15, "W"); c.px(17, 4, "y") }
+  if (f === 3) { c.px(5, 16, "w"); c.px(3, 15, "W"); c.px(19, 3, "y"); c.px(3, 4, "y") }
+  if (f >= 6) {
+    // hlava ve sněhu, prkno trčí ven
+    const k = f - 6
+    c.line(12, 14, 16, 4 + k, "o", 3); c.line(13, 13, 16, 6 + k, "y")
+    c.rect(9, 11, 3, 5, "B"); c.rect(13, 12, 2, 4, "B")
+    c.circ(6 - k, 15, 3, "w"); c.circ(11, 16, 4, "w"); c.circ(17 + k, 16, 3, "w")
+    c.circ(8, 12 - k, 2, "W"); c.circ(15, 12 - k, 1, "W")
+    c.rect(0, 17, 22, 5, "w")
+    const st = [[3, 4], [19, 6], [10, 1], [1, 10], [20, 12]]
+    st.forEach(([x, y], i) => { if ((i + f) % 2) { c.px(x, y, "y"); c.px(x - 1, y, "y"); c.px(x + 1, y, "y"); c.px(x, y - 1, "y"); c.px(x, y + 1, "y") } else c.px(x, y, "y") })
+  }
+})
+
+// jiskření u ukazatele: zelené plus, červený rozpad
+const fx = (name, a, b) => anim(name, { w: 13, h: 13, fps: 12, loop: false, frames: 6 }, (c) => {
+  const f = c.frame, m = 6
+  if (f === 0) c.rect(m - 1, m - 1, 3, 3, a)
+  if (f === 1) { c.rect(m - 1, m - 3, 3, 7, a); c.rect(m - 3, m - 1, 7, 3, a); c.px(m, m, "w") }
+  if (f >= 2 && f <= 4) {
+    const r = f + 1
+    for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) c.rect(m + dx * r - (f < 4 ? 1 : 0), m + dy * r - (f < 4 ? 1 : 0), f < 4 ? 2 : 1, f < 4 ? 2 : 1, a)
+    const d = f
+    for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) c.px(m + dx * d, m + dy * d, b)
+    if (f === 2) c.rect(m - 1, m - 1, 3, 3, "w")
+  }
+})
+fx("fx_plus", "g", "y")
+fx("fx_minus", "r", "o")
+
+// bublina z piva: houpe se
+anim("bublina", { w: 9, h: 9, fps: 4, frames: 4 }, (c) => {
+  const f = c.frame, r = f === 1 ? 3 : 2, x = 4 + (f === 2 ? 1 : 0) - (f === 0 ? 1 : 0)
+  c.circ(x, 4, r, "c"); c.ring(x, 4, r, "Y"); c.px(x - 1, 3, "w")
+})
+
+// motolice: hvězdičky krouží nad hlavou
+anim("motolice", { w: 30, h: 11, fps: 10, frames: 12 }, (c) => {
+  for (let i = 0; i < 3; i++) {
+    const a = (c.phase + i / 3) * Math.PI * 2
+    const x = Math.round(15 + Math.cos(a) * 12), y = Math.round(5 + Math.sin(a) * 3)
+    if (Math.sin(a) > -0.2) { c.rect(x - 1, y, 3, 1, "y"); c.rect(x, y - 1, 1, 3, "y"); c.px(x, y, "w"); c.px(x - 2, y, "Y"); c.px(x + 2, y, "Y"); c.px(x, y - 2, "Y"); c.px(x, y + 2, "Y") }
+    else { c.px(x, y, "Y") }
+  }
+})
+
+// velká vločka: otáčí se
+anim("vlocka", { w: 7, h: 7, fps: 3, frames: 2 },
+  frame(hline(0, 3, 7, "w"), vline(3, 0, 7, "w"), px(1, 1, "W"), px(5, 1, "W"), px(1, 5, "W"), px(5, 5, "W")),
+  frame(line(0, 0, 6, 6, "w"), line(6, 0, 0, 6, "w"), px(3, 0, "W"), px(3, 6, "W"), px(0, 3, "W"), px(6, 3, "W")))
+
+// třpyt na sněhu
+anim("trpyt", { w: 7, h: 7, fps: 8, frames: 8 }, (c) => {
+  const f = c.frame
+  if (f === 0 || f === 4) c.px(3, 3, "y")
+  if (f === 1 || f === 3) { c.hline(2, 3, 3, "y"); c.vline(3, 2, 3, "y"); c.px(3, 3, "w") }
+  if (f === 2) { c.hline(0, 3, 7, "y"); c.vline(3, 0, 7, "y"); c.rect(2, 2, 3, 3, "y"); c.px(3, 3, "w"); c.px(0, 3, "Y"); c.px(6, 3, "Y"); c.px(3, 0, "Y"); c.px(3, 6, "Y") }
+})
+
+// slunce s paprsky, které dýchají
+anim("slunce_a", { w: 22, h: 22, outline: "k", fps: 2 },
+  circ(11, 11, 6, "y"), circ(9, 9, 2, "c"), px(13, 14, "Y"), px(14, 13, "Y"), px(12, 15, "Y"),
+  frame(vline(11, 0, 3, "o"), vline(11, 19, 3, "o"), hline(0, 11, 3, "o"), hline(19, 11, 3, "o"),
+    line(4, 4, 5, 5, "o"), line(17, 4, 16, 5, "o"), line(4, 17, 5, 16, "o"), line(17, 17, 16, 16, "o")),
+  frame(vline(11, 2, 2, "o"), vline(11, 18, 2, "o"), hline(2, 11, 2, "o"), hline(18, 11, 2, "o"),
+    line(3, 3, 5, 5, "o"), line(18, 3, 16, 5, "o"), line(3, 18, 5, 16, "o"), line(18, 18, 16, 16, "o")))
+
+// kabinka lanovky (závěs nahoře sedí na laně)
+const kab = (name, a, b) => sprite(name, { w: 7, h: 10 },
+  rect(2, 0, 3, 1, "d"), vline(3, 0, 4, "d"), rect(0, 4, 7, 6, a), rect(1, 5, 5, 2, "s"), vline(3, 5, 2, a), hline(0, 9, 7, b))
+kab("kabina", "r", "R")
+kab("kabina2", "o", "O")
+
+// kouř z komína
+anim("kour", { w: 10, h: 14, fps: 5, frames: 10 }, (c) => {
+  for (let i = 0; i < 3; i++) {
+    const t = (c.phase + i / 3) % 1
+    const y = Math.round(12 - t * 12), x = Math.round(1 + t * 5 + Math.sin((t + i) * 6) * 1)
+    const col = t < 0.6 ? "w" : "W"
+    if (t < 0.25) c.px(x, y, col)
+    else if (t < 0.7) c.rect(x, y, 2, 2, col)
+    else { c.rect(x, y, 3, 2, col); c.px(x + 1, y - 1, col) }
+  }
+})
+
+// rozsvícená okna chaty: mihotají se
+anim("okna", { w: 17, h: 8, fps: 3 },
+  rect(0, 0, 4, 4, "y"), vline(2, 0, 4, "N"), rect(12, 0, 4, 4, "y"), vline(14, 0, 4, "N"), px(9, 4, "y"),
+  frame(px(0, 0, "c"), px(13, 1, "c")), frame(rect(0, 0, 2, 2, "c"), px(12, 0, "c"), px(15, 3, "c")),
+  frame(px(1, 2, "c"), rect(12, 2, 2, 2, "c")), frame(px(0, 3, "c"), px(15, 0, "c")))
+
+// lyžař na sjezdovce
+anim("lyzar", { w: 7, h: 6, fps: 4 },
+  rect(3, 0, 2, 1, "r"), rect(3, 1, 2, 1, "p"), rect(3, 2, 2, 3, "m"),
+  frame(hline(1, 5, 6, "d"), px(2, 3, "d"), px(1, 4, "d")),
+  frame(hline(0, 5, 6, "d"), px(5, 3, "d"), px(6, 4, "d")))
+
+// pivní zátka: točí se ve vzduchu
+anim("zatka", { w: 7, h: 7, fps: 8 },
+  frame(circ(3, 3, 3, "y"), ring(3, 3, 3, "Y"), rect(2, 2, 3, 3, "r"), px(2, 2, "w")),
+  frame(ellipse(3, 3, 2, 3, "y"), vline(5, 1, 5, "Y"), rect(2, 2, 2, 3, "r")),
+  frame(rect(3, 0, 1, 7, "Y"), px(2, 1, "l"), px(2, 3, "l"), px(2, 5, "l")),
+  frame(ellipse(3, 3, 2, 3, "l"), vline(1, 1, 5, "L"), px(3, 2, "w")))
+
+// mráček nad smutným koncem
+anim("mracek", { w: 22, h: 20, outline: "k", fps: 5, frames: 4 }, (c) => {
+  c.circ(6, 6, 4, "l"); c.circ(12, 5, 5, "l"); c.circ(17, 7, 3, "l"); c.rect(4, 6, 15, 5, "l")
+  c.hline(4, 10, 15, "L"); c.hline(8, 9, 9, "L")
+  for (const [x, o] of [[5, 0], [9, 2], [13, 1], [17, 3]]) {
+    const y = 12 + ((c.frame + o) % 4) * 2
+    c.vline(x, y, 2, "s")
+  }
+})
+
+// stmívání mezi dny: tečkovaný rastr houstne
+anim("stmivani", { w: 8, h: 8, fps: 14, loop: false, frames: 8 }, (c) => {
+  if (c.frame === 7) c.rect(0, 0, 8, 8, "k")
+  else if (c.frame > 0) c.dither(0, 0, 8, 8, ".", "k", c.frame / 7)
+})
 
 // ───────── ikona aplikace ─────────
 scene("ikona", { w: 32, h: 32, bg: "b" },

@@ -26,10 +26,21 @@
 <body data-day="1" data-ph="rano">
 <main>
   <div id="stars" aria-hidden="true"></div>
-  <img id="sun" class="px" src="img/slunce.png" alt="">
+  <i id="sun" class="spr" aria-hidden="true"></i>
   <img id="moon" class="px" src="img/mesic.png" alt="">
-  <div id="hills" aria-hidden="true"></div>
+  <div id="hills" aria-hidden="true">
+    <div id="hillsbg"></div>
+    <i id="kab1" class="px act kab"></i><i id="kab2" class="px act kab"></i>
+    <i id="kour" class="spr act"></i>
+    <i id="lyzar" class="spr act"></i>
+    <i id="okna" class="spr"></i>
+    <i class="spr trpyt" style="left:60px;top:198px"></i><i class="spr trpyt" style="left:150px;top:222px;animation-delay:-.4s"></i>
+    <i class="spr trpyt" style="left:288px;top:207px;animation-delay:-1.1s"></i><i class="spr trpyt" style="left:417px;top:204px;animation-delay:-.7s"></i>
+    <i class="spr trpyt" style="left:222px;top:243px;animation-delay:-1.6s"></i><i class="spr trpyt" style="left:354px;top:249px;animation-delay:-.2s"></i>
+    <i class="spr trpyt" style="left:201px;top:186px;animation-delay:-1.3s"></i>
+  </div>
   <div id="snow" aria-hidden="true"></div>
+  <div id="bubbles" aria-hidden="true"></div>
 
   <section id="start" class="screen">
     <img class="px logo" src="img/ikona-32.png" alt="">
@@ -62,7 +73,11 @@
       <article id="card">
         <div class="hint hint-l"></div>
         <div class="hint hint-r"></div>
-        <img class="px pic" id="pic" src="img/hora.png" alt="">
+        <div class="picwrap">
+          <i id="motolice" class="spr" aria-hidden="true"></i>
+          <img class="px pic" id="pic" src="img/hora.png" alt="">
+          <i id="picAnim" class="spr once pic hidden" aria-hidden="true"></i>
+        </div>
         <p class="text"></p>
         <div class="deltas"></div>
       </article>
@@ -78,7 +93,11 @@
   </section>
 
   <section id="end" class="screen hidden">
-    <img class="px logo" id="endEmoji" src="img/hora.png" alt="">
+    <div id="confetti" aria-hidden="true"></div>
+    <div class="picwrap">
+      <i id="endCloud" class="spr" aria-hidden="true"></i>
+      <img class="px logo" id="endEmoji" src="img/hora.png" alt="">
+    </div>
     <h1 id="endTitle"></h1>
     <p class="lead" id="endText"></p>
     <ul class="howto" id="endList"></ul>
@@ -89,6 +108,9 @@
 
 <button id="btnMute" aria-label="Zvuk">♪</button>
 <div id="krup" class="hidden">KŘUP!</div>
+<div id="flash" class="hidden" aria-hidden="true"></div>
+<div id="wipe" class="hidden" aria-hidden="true"></div>
+<div id="wipeTitle" class="hidden" aria-hidden="true"></div>
 
 <script src="cards.js"></script>
 <script src="engine.js"></script>

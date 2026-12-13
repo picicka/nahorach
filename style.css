@@ -38,20 +38,56 @@ main {
 main::before { content: ""; position: absolute; inset: 0; background: #8b93a8; opacity: 0; transition: opacity 1.2s; }
 body[data-day="1"] main::before { opacity: .35; }
 body[data-day="1"][data-ph="hospoda"] main::before { opacity: .08; }
-#hills {
-  position: absolute; left: 50%; bottom: 0; width: 480px; height: 270px; margin-left: -240px;
-  background: url(img/pozadi.png) 0 0 / 480px 270px no-repeat; image-rendering: pixelated;
-  transition: filter 1.2s;
+#hills { position: absolute; left: 50%; bottom: 0; width: 480px; height: 270px; margin-left: -240px; }
+#hillsbg { position: absolute; inset: 0; background: url(img/pozadi.png) 0 0 / 480px 270px no-repeat; image-rendering: pixelated; }
+#hillsbg, #hills .act { transition: filter 1.2s; }
+body[data-ph="rano"] :is(#hillsbg, #hills .act) { filter: sepia(.25) saturate(1.2); }
+body[data-ph="odpo"] :is(#hillsbg, #hills .act) { filter: sepia(.3) saturate(1.3); }
+body[data-ph="hospoda"] :is(#hillsbg, #hills .act) { filter: brightness(.6) saturate(.9); }
+
+/* ── pás snímků: --n snímků vedle sebe, --ms na snímek ── */
+.spr {
+  display: block; background-repeat: no-repeat; background-size: calc(var(--n) * 100%) 100%; image-rendering: pixelated;
+  animation: spr calc(var(--n) * var(--ms, 120ms)) steps(var(--n), jump-none) infinite;
 }
-body[data-ph="rano"] #hills { filter: sepia(.25) saturate(1.2); }
-body[data-ph="odpo"] #hills { filter: sepia(.3) saturate(1.3); }
-body[data-ph="hospoda"] #hills { filter: brightness(.6) saturate(.9); }
+.spr.once { animation-iteration-count: 1; animation-fill-mode: forwards; }
+@keyframes spr { to { background-position-x: 100%; } }
+
+/* ── život v pozadí (1 px kresby = 3 px) ── */
+#hills i { position: absolute; }
+.kab { width: 21px; height: 30px; background: url(img/kabina.png) 0 0 / 100% 100%; animation: kabx 46s steps(168) infinite, kaby 46s steps(21) infinite; }
+#kab2 { background-image: url(img/kabina2.png); animation-direction: reverse; animation-delay: -31s; }
+#kab1 { animation-delay: -12s; }
+@keyframes kabx { from { left: -24px; } to { left: 480px; } }
+@keyframes kaby { from { top: 122px; } to { top: 59px; } }
+#kour { --n: 10; --ms: 200ms; left: 348px; top: 78px; width: 30px; height: 42px; background-image: url(img/kour.png); }
+#okna { --n: 4; --ms: 330ms; left: 309px; top: 165px; width: 51px; height: 24px; background-image: url(img/okna.png); opacity: 0; transition: opacity .6s steps(3); }
+body[data-ph="hospoda"] #okna { opacity: 1; }
+#lyzar {
+  --n: 2; --ms: 250ms; width: 21px; height: 18px; background-image: url(img/lyzar.png); opacity: 0;
+  animation: spr .5s steps(2, jump-none) infinite, lyzar 13s infinite;
+}
+body:not([data-ph="hospoda"]) #lyzar { opacity: 1; }
+@keyframes lyzar {
+  0% { left: 261px; top: 144px; animation-timing-function: steps(7); }
+  10% { left: 243px; top: 165px; animation-timing-function: steps(8); }
+  21% { left: 267px; top: 183px; animation-timing-function: steps(6); }
+  29% { left: 249px; top: 195px; animation-timing-function: steps(12); }
+  45% { left: 285px; top: 225px; animation-timing-function: steps(14); }
+  62%, 100% { left: 252px; top: 276px; }
+}
+.trpyt { --n: 8; --ms: 220ms; width: 21px; height: 21px; background-image: url(img/trpyt.png); opacity: 0; transition: opacity 1s; }
+body[data-day="2"]:not([data-ph="hospoda"]) .trpyt { opacity: 1; }
 
 /* slunce putuje po obloze, večer ho střídá měsíc */
 #sun, #moon {
   position: absolute; width: 96px; height: 96px; left: 2%; top: 190px; opacity: 0;
   transition: left 1.2s steps(8), top 1.2s steps(8), opacity .8s steps(4);
 }
+#sun { --n: 2; --ms: 500ms; background-image: url(img/slunce_a.png); }
+/* svítání po stmívačce: slunce čeká za kopci a pak vyleze */
+body.dawn #sun { top: calc(100% - 150px) !important; transition: none; }
+body.rise #sun { transition: left 1.2s steps(8), top 2s steps(20), opacity .2s; }
 body:not([data-day="1"]) #sun { opacity: 1; }
 body[data-ph="svah"] #sun { left: 24%; top: 120px; }
 body[data-ph="bufet"] #sun { left: 50%; top: 96px; margin-left: -48px; }
@@ -67,10 +103,30 @@ body[data-ph="hospoda"] #moon { opacity: 1; top: 104px; }
 body[data-ph="hospoda"] #stars { opacity: 1; animation: twinkle 1.6s steps(2) infinite; }
 @keyframes twinkle { 50% { opacity: .5; } }
 
-#snow { position: absolute; inset: 0; pointer-events: none; transition: opacity 1.2s; }
-body[data-day="2"] #snow { opacity: .25; }
-#snow i { position: absolute; top: -5vh; background: #fff; animation: fall linear infinite; }
-@keyframes fall { to { transform: translate(30px, 110vh); } }
+/* počasí: 1. den chumelenice s větrem, 2. den jasno, 3. den řídké velké vločky */
+#snow { position: absolute; inset: 0; pointer-events: none; --dx: 30px; }
+#snow i { position: absolute; top: -8vh; animation: fall linear infinite; transition: opacity 1s; }
+#snow i.s { background: #fff; }
+#snow i.b { width: 21px; height: 21px; opacity: 0; animation-name: fallb; animation-timing-function: steps(90); }
+#snow i.b b { --n: 2; --ms: 400ms; width: 100%; height: 100%; background-image: url(img/vlocka.png); }
+@keyframes fall { to { transform: translate(var(--dx), 118vh); } }
+@keyframes fallb {
+  25% { transform: translate(18px, 29vh); } 50% { transform: translate(-6px, 59vh); }
+  75% { transform: translate(15px, 88vh); } 100% { transform: translate(0, 118vh); }
+}
+body[data-day="1"] #snow { --dx: 55vh; }
+body[data-day="2"] #snow i.s { opacity: 0 !important; }
+body[data-day="3"] #snow i.s:nth-child(n+16) { opacity: 0 !important; }
+body[data-day="3"] #snow i.b { opacity: 1; }
+
+/* bubliny, když má Zuzana upito */
+#bubbles { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s; }
+#bubbles i { position: absolute; bottom: -40px; width: 27px; height: 27px; animation: rise steps(70) infinite; }
+#bubbles b { --n: 4; --ms: 250ms; width: 100%; height: 100%; background-image: url(img/bublina.png); }
+@keyframes rise { 80% { opacity: 1; } to { transform: translate(24px, -105vh); opacity: 0; } }
+body[data-drunk="1"] #bubbles { opacity: .9; }
+body[data-drunk="1"] #bubbles i:nth-child(n+6) { display: none; }
+body[data-drunk="2"] #bubbles { opacity: 1; }
 
 /* ── obrazovky ── */
 .screen {
@@ -112,7 +168,20 @@ button:active { transform: translateY(4px); box-shadow: none !important; }
 .bar i { display: block; height: 100%; width: 50%; background: #fff; transition: width .4s steps(6); }
 .stat.warn { border-color: #e2504c; animation: pulse .5s steps(2) infinite; }
 .stat.warn .bar i { background: #e2504c; }
+.stat { position: relative; }
 .stat.bump { animation: bump .3s steps(3); }
+.stat.up { background: #2c6b48; border-color: #8fe0a0; }
+.stat.down { background: #a3323c; border-color: #ffb0a8; }
+.stat .fx { --n: 6; --ms: 80ms; position: absolute; left: -9px; top: -9px; width: 52px; height: 52px; pointer-events: none; }
+.stat .fx.plus { background-image: url(img/fx_plus.png); }
+.stat .fx.minus { background-image: url(img/fx_minus.png); }
+/* číslo letící z karty do ukazatele */
+.flychip {
+  position: fixed; z-index: 6; left: 0; top: 0; margin: 0; pointer-events: none;
+  padding: 2px 8px 2px 4px; font-size: 16px; font-weight: 700; background: #d8f0da; color: #2c6b48; border: 2px solid currentColor;
+}
+.flychip.bad { background: #fde3e0; color: #a3323c; }
+.flychip img { width: 20px; height: 20px; vertical-align: -5px; }
 @keyframes pulse { 50% { background: #a3323c; } }
 @keyframes bump { 50% { transform: translateY(-4px); } }
 #where { margin-top: 10px; text-align: center; font-weight: 700; font-size: 20px; text-shadow: 2px 2px 0 var(--ink); }
@@ -138,6 +207,21 @@ button:active { transform: translateY(4px); box-shadow: none !important; }
 @keyframes cardIn { from { transform: translateY(32px); } }
 #card.result { background: #fff3d6; }
 .pic { width: 120px; height: 120px; -webkit-user-drag: none; pointer-events: none; }
+.picwrap { position: relative; line-height: 0; }
+#picAnim { --n: 9; --ms: 110ms; background-image: url(img/pad.png); }
+#motolice {
+  --n: 12; --ms: 100ms; position: absolute; left: 50%; top: -26px; width: 150px; height: 55px; margin-left: -75px;
+  background-image: url(img/motolice.png); display: none; pointer-events: none;
+}
+body[data-drunk="2"] #motolice { display: block; }
+
+/* opilecké houpání: po krocích, ať je to pixelové */
+body[data-drunk="1"] #stage { animation: sway 2.6s steps(8) infinite alternate; }
+body[data-drunk="2"] #stage { animation: sway2 2s steps(10) infinite alternate; }
+@keyframes sway { from { transform: rotate(-1.2deg) translateX(-3px); } to { transform: rotate(1.2deg) translateX(3px); } }
+@keyframes sway2 { from { transform: rotate(-2.6deg) translate(-7px, 2px); } to { transform: rotate(2.6deg) translate(7px, -2px); } }
+body[data-drunk="2"] #card .text { animation: dvoj 1.4s steps(2) infinite; }
+@keyframes dvoj { 50% { text-shadow: 3px 0 rgba(226, 80, 76, .4), -3px 0 rgba(59, 111, 196, .4); } }
 #card .text { font-size: 19px; line-height: 1.4; text-wrap: pretty; }
 .deltas { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 30px; }
 .deltas span { padding: 2px 8px 2px 4px; font-size: 16px; font-weight: 700; background: #d8f0da; color: #2c6b48; border: 2px solid currentColor; }
@@ -186,8 +270,37 @@ body.shake main { animation: shake .5s steps(5); }
   .logo { width: 96px; height: 96px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #snow i, .stat.warn, body.shake main { animation: none; }
+  #snow i, .stat.warn, body.shake main, #stage, #card .text { animation: none !important; }
 }
+
+/* ── záblesk při pádu a stmívačka mezi dny ── */
+#flash { position: fixed; inset: 0; z-index: 9; background: #fff; pointer-events: none; animation: flash2 .3s steps(3) forwards; }
+@keyframes flash2 { to { opacity: 0; } }
+#wipe { position: fixed; inset: 0; z-index: 7; image-rendering: pixelated; background-size: 32px 32px; }
+#wipe.f7 { background: var(--ink); }
+#wipeTitle {
+  position: fixed; z-index: 8; left: 0; right: 0; top: 38%; text-align: center; pointer-events: none;
+  font: 400 88px/1 "Jersey 15", ui-monospace, monospace; color: #fff; text-shadow: 5px 5px 0 var(--orange-d);
+}
+
+/* ── konec: zátky, vločky, mráček ── */
+#confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#confetti i { position: absolute; top: -30px; width: 21px; height: 21px; animation: konf steps(50) 3 both; }
+#confetti b { --n: 4; --ms: 110ms; width: 100%; height: 100%; background-image: url(img/zatka.png); }
+#confetti i.v b { --n: 2; --ms: 300ms; background-image: url(img/vlocka.png); }
+@keyframes konf { to { transform: translate(var(--dx), 108vh); } }
+#end > :not(#confetti) { position: relative; }
+#endCloud {
+  --n: 4; --ms: 200ms; position: absolute; left: 50%; top: -66px; width: 96px; height: 88px; margin-left: -48px; z-index: 1;
+  background-image: url(img/mracek.png); display: none;
+}
+#end.lose #endCloud { display: block; }
+/* na konci ať slunce nesvítí zpoza obrázku */
+main:has(#end:not(.hidden)) #sun { opacity: 0; }
+#end.lose #endEmoji { animation: slump .8s steps(6) both; }
+@keyframes slump { from { transform: translateY(-70px); } 60% { transform: translateY(8px); } to { transform: translateY(8px) rotate(-10deg); } }
+#endList li { animation: pop .25s steps(3) both; animation-delay: calc(.5s + var(--i) * .4s); }
+@keyframes pop { from { opacity: 0; transform: translateX(-24px); } }
 
 /* ── zvuk ── */
 #btnMute {
@@ -207,3 +320,9 @@ body.shake main { animation: shake .5s steps(5); }
 }
 @keyframes hop { to { transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { #timeline img.now { animation: none; } }
+#wipe.f1 { background-image: url(img/stm_1.png); }
+#wipe.f2 { background-image: url(img/stm_2.png); }
+#wipe.f3 { background-image: url(img/stm_3.png); }
+#wipe.f4 { background-image: url(img/stm_4.png); }
+#wipe.f5 { background-image: url(img/stm_5.png); }
+#wipe.f6 { background-image: url(img/stm_6.png); }

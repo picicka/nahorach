@@ -46,6 +46,13 @@ const SFX = (() => {
       tone(160, 0, 0.3, { vol: 0.12, to: 45 });
       seq([392, 370, 349, 330], 0.16, { type: 'triangle', vol: 0.07 });
     },
+    // pád: hvízdnutí dolů a žuchnutí do sněhu
+    fall: () => {
+      tone(1200, 0, 0.75, { type: 'sine', vol: 0.1, to: 180 });
+      noise(0.62, 0.25, 0.3, 700);
+    },
+    tick: () => tone(1320, 0, 0.06, { type: 'triangle', vol: 0.06 }),
+    tock: () => tone(196, 0, 0.09, { vol: 0.05, to: 130 }),
     phase: () => seq([659, 880], 0.07, { type: 'triangle', vol: 0.07 }),
     day: () => seq([392, 523, 659, 784], 0.09, { type: 'triangle', vol: 0.08 }),
     win: () => seq([523, 659, 784, 0, 784, 1047], 0.11),

@@ -19,6 +19,6 @@ Malá rozhodovací hra na mobil. Zuzana, její kluk Maty a kamarád Milan jedou 
 - `engine.js` – herní logika bez DOM
 - `ui.js`, `style.css` – rozhraní
 - `node sim.js` – simulace tisíců her pro kontrolu vyváženosti
-- `art/nahorach.px.js` – zdroj pixelové grafiky; `art/build.sh` ji vykreslí do `img/` (potřebuje nástroj pxl a ImageMagick)
+- `art/nahorach.px.js` – zdroj pixelové grafiky; `art/build.sh` ji vykreslí do `img/` (potřebuje nástroj pxl a ImageMagick); animace jsou pásy snímků, které přehrává třída `.spr` ve `style.css`
 
 Písmo nadpisů a tlačítek je [Jersey 15](https://fonts.google.com/specimen/Jersey+15) (licence SIL OFL 1.1).

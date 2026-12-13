@@ -29,37 +29,54 @@
   };
   const src = e => `img/${PIC[e] || 'hora'}.png`;
   const icon = name => `<img class="px" src="img/${name}.png" alt="">`;
-  for (const n of Object.values(PIC)) new Image().src = `img/${n}.png`; // přednačtení
+  const preload = ['pad', 'fx_plus', 'fx_minus', 'zatka', 'mracek', 'motolice', 'bublina', 'stm_1', 'stm_2', 'stm_3', 'stm_4', 'stm_5', 'stm_6'];
+  for (const n of [...Object.values(PIC), ...preload]) new Image().src = `img/${n}.png`; // přednačtení
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const card = $('#card');
   let g, cur, mode, busy = false;
 
   // ── sníh ──
   const snow = $('#snow');
-  for (let i = 0; i < 45; i++) {
+  for (let i = 0; i < 60; i++) {
     const f = document.createElement('i');
     const size = 3 * (1 + Math.floor(Math.random() * 2));
-    f.style.cssText = `left:${Math.random() * 100 - 5}vw;width:${size}px;height:${size}px;` +
-      `opacity:${0.4 + Math.random() * 0.6};animation-duration:${6 + Math.random() * 8}s;` +
-      `animation-delay:${-Math.random() * 14}s`;
+    f.className = 's';
+    f.style.cssText = `left:${Math.random() * 150 - 50}%;width:${size}px;height:${size}px;` +
+      `opacity:${0.4 + Math.random() * 0.6};animation-duration:${4 + Math.random() * 6}s;` +
+      `animation-delay:${-Math.random() * 10}s`;
     snow.appendChild(f);
+  }
+  // velké vločky na třetí den
+  for (let i = 0; i < 12; i++) {
+    const f = document.createElement('i');
+    f.className = 'b';
+    f.innerHTML = '<b class="spr"></b>';
+    f.style.cssText = `left:${Math.random() * 96}%;animation-duration:${9 + Math.random() * 7}s;animation-delay:${-Math.random() * 16}s`;
+    snow.appendChild(f);
+  }
+  // bubliny pro hladinku
+  for (let i = 0; i < 10; i++) {
+    const f = document.createElement('i');
+    f.innerHTML = '<b class="spr"></b>';
+    f.style.cssText = `left:${3 + Math.random() * 88}%;animation-duration:${5 + Math.random() * 5}s;animation-delay:${-Math.random() * 10}s`;
+    $('#bubbles').appendChild(f);
   }
 
   function show(id) {
     for (const s of document.querySelectorAll('.screen')) s.classList.toggle('hidden', s.id !== id);
   }
 
-  function renderStats(deltas = {}) {
-    for (const el of document.querySelectorAll('.stat')) {
-      const s = el.dataset.s;
-      el.querySelector('i').style.width = g[s] + '%';
-      el.classList.toggle('warn', s === 'h' ? g.h >= 80 : g[s] <= 20);
-      if (deltas[s]) {
-        el.classList.remove('bump');
-        void el.offsetWidth;
-        el.classList.add('bump');
-      }
-    }
+  function setStat(el) {
+    const s = el.dataset.s;
+    el.querySelector('.bar i').style.width = g[s] + '%';
+    el.classList.toggle('warn', s === 'h' ? g.h >= 80 : g[s] <= 20);
+  }
+
+  // Ukazatele, které se právě mění (hold), počkají, až do nich doletí číslo z karty.
+  function renderStats(hold = {}) {
+    for (const el of document.querySelectorAll('.stat')) if (!hold[el.dataset.s]) setStat(el);
+    document.body.dataset.drunk = g.h >= 75 ? 2 : g.h >= 50 ? 1 : 0;
     const badge = $('#badge');
     badge.classList.toggle('hidden', !g.sadra);
     badge.innerHTML = icon('i_sadra') + (g.diag ? ' Levá ruka: roztříštěná' : ' Levá ruka: nějaká divná');
@@ -97,15 +114,85 @@
     card.classList.add('in');
   }
 
+  // Číslo vyletí z karty, po krocích doletí k ukazateli a tam to zajiskří.
+  function flyDeltas() {
+    [...card.querySelectorAll('.deltas span')].forEach((chip, i) => {
+      const s = chip.dataset.s, stat = document.querySelector(`.stat[data-s="${s}"]`);
+      const a = chip.getBoundingClientRect(), b = stat.getBoundingClientRect();
+      const el = chip.cloneNode(true);
+      el.classList.add('flychip');
+      document.body.appendChild(el);
+      const from = `translate(${a.left}px, ${a.top}px)`;
+      const to = `translate(${b.left + b.width / 2 - a.width / 2}px, ${b.top + 2}px)`;
+      el.animate([{ transform: from }, { transform: from, offset: 0.25 }, { transform: to }],
+        { duration: 620, delay: i * 110, easing: 'steps(12, end)', fill: 'both' });
+      // časovač místo onfinish: doletí, i když prohlížeč animaci zrovna nekreslí
+      setTimeout(() => {
+        el.remove();
+        setStat(stat);
+        const bad = chip.classList.contains('bad');
+        stat.classList.remove('bump', 'up', 'down');
+        stat.querySelectorAll('.fx').forEach(x => x.remove());
+        void stat.offsetWidth;
+        stat.classList.add('bump', bad ? 'down' : 'up');
+        stat.insertAdjacentHTML('beforeend', `<i class="spr once fx ${bad ? 'minus' : 'plus'}"></i>`);
+        SFX.play(bad ? 'tock' : 'tick');
+        setTimeout(() => stat.classList.remove('up', 'down'), 420);
+      }, 620 + i * 110);
+    });
+  }
+
+  // Stmívačka mezi dny: rastr zhoustne, dosedne „Den N“, rastr se rozpustí a vyjde slunce.
+  function dayWipe(day, mid) {
+    if (calm) { mid(); return SFX.play('day'); }
+    const w = $('#wipe'), t = $('#wipeTitle');
+    const step = 45, hold = 650;
+    busy = true;
+    w.className = 'f0';
+    for (let i = 1; i <= 7; i++) setTimeout(() => { w.className = 'f' + i; }, i * step);
+    setTimeout(() => {
+      document.body.classList.add('dawn');
+      mid();
+      busy = true;
+      t.textContent = typo(`Den ${day}`);
+      t.classList.remove('hidden');
+      t.animate([{ transform: 'translateY(-60vh)' }, { transform: 'translateY(12px)', offset: 0.7 }, { transform: 'none' }],
+        { duration: 380, easing: 'steps(8, end)' });
+      SFX.play('day');
+    }, 8 * step);
+    const out = 8 * step + hold;
+    setTimeout(() => {
+      void $('#sun').offsetWidth;
+      document.body.classList.add('rise');
+      document.body.classList.remove('dawn');
+      setTimeout(() => document.body.classList.remove('rise'), 2100);
+    }, out);
+    for (let i = 6; i >= 0; i--) setTimeout(() => { w.className = i ? 'f' + i : 'hidden'; }, out + (7 - i) * step);
+    // nápis se smrskne do řádku s částí dne
+    setTimeout(() => {
+      const a = t.getBoundingClientRect(), b = $('#where').getBoundingClientRect();
+      const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+      t.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${dy}px) scale(.25)`, opacity: 1, offset: 0.9 }, { transform: `translateY(${dy}px) scale(.25)`, opacity: 0 }],
+        { duration: 360, easing: 'steps(6, end)', fill: 'forwards' });
+      setTimeout(() => { t.classList.add('hidden'); t.getAnimations().forEach(a => a.cancel()); busy = false; }, 360);
+    }, out + 7 * step + 120);
+  }
+
   function showCard() {
     cur = ENGINE.nextCard(g);
     if (!cur) return showEnd();
-    if (cur.info) SFX.play('day');
+    if (cur.info) return dayWipe(g.day, drawCard);
+    drawCard();
+  }
+
+  function drawCard() {
     mode = 'card';
     renderStats();
     setPhase();
     card.classList.remove('result');
     $('#pic').src = src(cur.e);
+    $('#pic').classList.remove('hidden');
+    $('#picAnim').classList.add('hidden');
     card.querySelector('.text').textContent = typo(cur.t);
     card.querySelector('.deltas').innerHTML = '';
     card.querySelector('.hint-l').textContent = typo(cur.L.l);
@@ -127,16 +214,35 @@
     card.querySelector('.text').textContent = typo(r.text);
     card.querySelector('.deltas').innerHTML = Object.entries(r.deltas).map(([s, d]) => {
       const bad = s === 'h' ? d > 0 && g.h >= 60 : d < 0;
-      return `<span class="${bad ? 'bad' : ''}">${icon('i_' + s)} ${d > 0 ? '+' : '−'}${Math.abs(d)}</span>`;
+      return `<span data-s="${s}" class="${bad ? 'bad' : ''}">${icon('i_' + s)} ${d > 0 ? '+' : '−'}${Math.abs(d)}</span>`;
     }).join('');
     $('#choices').classList.add('hidden');
     $('#btnNext').classList.remove('hidden');
     resetCard();
     const o = cur[side];
     const sum = Object.entries(r.deltas).reduce((a, [s, d]) => a + (s === 'h' ? 0 : d), 0);
-    if (r.fracture) krup();
-    else if (o.pivo || o.panak) SFX.play('drink');
+    if (r.fracture) return fall();
+    flyDeltas();
+    if (o.pivo || o.panak) SFX.play('drink');
     else SFX.play(sum < 0 ? 'bad' : 'good');
+  }
+
+  // Pád na prkně: snímky pádu místo obrázku, bílý záblesk a teprve pak KŘUP.
+  function fall() {
+    const pic = $('#pic'), anim = $('#picAnim');
+    busy = true;
+    pic.classList.add('hidden');
+    anim.classList.remove('hidden', 'spr');
+    void anim.offsetWidth;
+    anim.classList.add('spr');
+    SFX.play('fall');
+    setTimeout(() => {
+      anim.classList.add('hidden');
+      pic.classList.remove('hidden');
+      const f = $('#flash');
+      f.classList.remove('hidden');
+      setTimeout(() => { f.classList.add('hidden'); krup(); flyDeltas(); busy = false; }, 300);
+    }, 1050);
   }
 
   function krup() {
@@ -216,16 +322,25 @@
       ['panak', `Malých sladkých: ${g.panak}`],
       ['kost', g.sadra ? 'Zlomených rukou: 1 (levá, roztříštěná)' : 'Zlomených rukou: 0 (zatím)'],
     ];
-    $('#endList').innerHTML = lines.map(([i, l]) => `<li>${icon(i)} ${typo(l)}</li>`).join('');
+    $('#endList').innerHTML = lines.map(([i, l], n) => `<li style="--i:${n}">${icon(i)} ${typo(l)}</li>`).join('');
+    document.body.dataset.drunk = 0;
+    $('#end').classList.toggle('lose', !o.win);
+    // výhra: prší pivní zátky a vločky
+    $('#confetti').innerHTML = !o.win || calm ? '' : Array.from({ length: 28 }, (_, n) =>
+      `<i class="${n % 3 ? '' : 'v'}" style="left:${Math.random() * 96}%;--dx:${Math.round(Math.random() * 120 - 60)}px;` +
+      `animation-duration:${2.2 + Math.random() * 2}s;animation-delay:${Math.random() * 1.6}s"><b class="spr"></b></i>`).join('');
     show('end');
     SFX.play(o.win ? 'win' : 'lose');
+    const run = g;
+    lines.forEach((_, n) => setTimeout(() => { if (g === run && !$('#end').classList.contains('hidden')) SFX.play('tick'); }, 500 + n * 400));
   }
 
   function start() {
     g = ENGINE.newGame();
     lastPhase = '';
-    show('game');
-    showCard();
+    document.body.dataset.day = 1;
+    document.body.dataset.ph = 'rano';
+    dayWipe(1, () => { show('game'); showCard(); });
   }
 
   const mute = $('#btnMute');
