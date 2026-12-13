@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1d3b6e">
+<title>Na horách</title>
+<meta name="description" content="Malá rozhodovací hra o lyžích, pivíčku a jednom snowboardu.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏔️</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="day1">
+<div id="sun"></div>
+<div id="snow" aria-hidden="true"></div>
+<div id="hills" aria-hidden="true"></div>
+
+<main>
+  <section id="start" class="screen">
+    <div class="logo">🏔️</div>
+    <h1>Na horách</h1>
+    <p class="lead">Tři dny, čtyři ukazatele a&nbsp;jedno prkno, na které bys neměl lézt.</p>
+    <ul class="howto">
+      <li>👈 👉 Švihni kartou doleva, nebo doprava.</li>
+      <li>💪 😄 💰 Kondice, nálada a&nbsp;prachy nesmí spadnout na nulu.</li>
+      <li>🍺 Hladinka naopak nesmí přetéct.</li>
+    </ul>
+    <button id="btnStart" class="big">Vyrazit na hory</button>
+  </section>
+
+  <section id="game" class="screen hidden">
+    <header>
+      <div id="stats">
+        <div class="stat" data-s="k"><span>💪</span><div class="bar"><i></i></div></div>
+        <div class="stat" data-s="n"><span>😄</span><div class="bar"><i></i></div></div>
+        <div class="stat" data-s="p"><span>💰</span><div class="bar"><i></i></div></div>
+        <div class="stat" data-s="h"><span>🍺</span><div class="bar"><i></i></div></div>
+      </div>
+      <div id="where"></div>
+      <div id="badge" class="hidden">🤕 Levá ruka: rozstříštěná</div>
+    </header>
+
+    <div id="stage">
+      <article id="card">
+        <div class="hint hint-l"></div>
+        <div class="hint hint-r"></div>
+        <div class="emoji"></div>
+        <p class="text"></p>
+        <div class="deltas"></div>
+      </article>
+    </div>
+
+    <footer>
+      <div id="choices">
+        <button id="btnL">‹ <span></span></button>
+        <button id="btnR"><span></span> ›</button>
+      </div>
+      <button id="btnNext" class="big hidden">Dál ›</button>
+    </footer>
+  </section>
+
+  <section id="end" class="screen hidden">
+    <div class="logo" id="endEmoji"></div>
+    <h1 id="endTitle"></h1>
+    <p class="lead" id="endText"></p>
+    <ul class="howto" id="endList"></ul>
+    <button id="btnAgain" class="big">Ještě jednou</button>
+    <button id="btnShare" class="ghost">Pochlubit se</button>
+  </section>
+</main>
+
+<div id="krup" class="hidden">KŘUP!</div>
+
+<script src="cards.js"></script>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+// Rychlá kontrola vyváženosti: node sim.js
+const { newGame, nextCard, choose } = require('./engine.js');
+
+function play(strategy) {
+  const g = newGame();
+  let c, cards = 0;
+  while ((c = nextCard(g))) { choose(g, c, strategy(c, g)); cards++; }
+  return { g, cards };
+}
+
+const strategies = {
+  'náhodně': () => (Math.random() < 0.5 ? 'L' : 'R'),
+  'vždy doleva': () => 'L',
+  'vždy doprava': () => 'R',
+  'snowboard nikdy': c => (c.R.snb ? 'L' : c.L.snb ? 'R' : Math.random() < 0.5 ? 'L' : 'R'),
+};
+
+for (const [name, s] of Object.entries(strategies)) {
+  const N = 20000, out = {};
+  let sadra = 0, cards = 0;
+  for (let i = 0; i < N; i++) {
+    const r = play(s);
+    out[r.g.over.title] = (out[r.g.over.title] || 0) + 1;
+    sadra += r.g.sadra; cards += r.cards;
+  }
+  console.log(`\n${name}: sádra ${(100 * sadra / N).toFixed(0)} %, karet ${(cards / N).toFixed(1)}`);
+  for (const [t, n] of Object.entries(out).sort((a, b) => b[1] - a[1]))
+    console.log(`  ${(100 * n / N).toFixed(1).padStart(5)} %  ${t}`);
+}
