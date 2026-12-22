@@ -70,9 +70,9 @@ const NEM = {
 
     // ───────── 24. 12. propuštění ─────────
     { id: 'n15', d: 3, s: 0, ph: 'rano', e: '🌡️',
-      t: 'Ranní vizita. Primář si prohlíží ruku, pak tebe, pak papíry. „Tak co, chcete domů?“',
-      L: { l: 'Chci!', t: '„Tak to ještě počkáme na propouštěcí zprávu,“ říká. Zpráva se píše. Jedním prstem.', n: 5, p: 10 },
-      R: { l: 'Tvářit se zdravě', t: 'Tváříš se zdravě, až to bolí. Primář kývne. Propouštěcí zpráva se už píše, jedním prstem.', n: 5, k: -5, p: 5 } },
+      t: 'Ranní vizita. Primář čte z papírů: „Zuzana, architektka, ročník 75. Tak co, chcete domů?“',
+      L: { l: 'Jsem ročník 98!', t: '„Osmadvacet vám je, to sedí,“ říká primář. „Takže jste buď jiná Zuzana, nebo je rok 2003.“ Podle televize na pokoji to druhé nejde vyloučit. Propouštěcí zpráva se píše znovu. Jedním prstem.', n: 5, p: 10 },
+      R: { l: 'Hlavně domů', t: 'Kýváš. Domů půjdeš jako architektka, ročník 75. Kde je ta pravá Zuzanka, už radši neřešíš. Zpráva se píše, jedním prstem.', n: 5, k: -5, p: 5 } },
     { id: 'n16', d: 3, s: 1, ph: 'svah', e: '🚿',
       t: 'Sprcha před odchodem. Ruka nesmí namoknout, takže ji balíš do pytle na odpadky.',
       L: { l: 'Poctivě zalepit', t: 'Pytel, tři gumičky, náplast. Ruka suchá, zbytek čistý, koupelna vytopená.', k: -5, n: 5, p: -10 },
