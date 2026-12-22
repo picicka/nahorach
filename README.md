@@ -4,6 +4,8 @@ Malá rozhodovací hra na mobil. Zuzana, její kluk Maty a kamarád Milan jedou 
 
 **Hrát:** https://picicka.github.io/nahorach/
 
+**Díl druhý, V nemocnici:** hra teď začíná operací levé ruky (22.–24. 12., karty v `nemocnice.js`). Prohrát se nedá, ukazatele jen rozhodnou, jaký bude Štědrý večer doma. Původní hory jsou na konci pod tlačítkem „Vrátit se na hory“.
+
 ## Jak se hraje
 
 - Kartu švihni doleva, nebo doprava (případně ťukni na tlačítko, na počítači šipky).

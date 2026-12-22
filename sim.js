@@ -15,6 +15,21 @@ const strategies = {
   'snowboard nikdy': c => (c.R.snb ? 'L' : c.L.snb ? 'R' : Math.random() < 0.5 ? 'L' : 'R'),
 };
 
+// nemocnice: každá hra musí skončit doma (win) a každý slot musí mít kartu
+{
+  const N = 20000, out = {};
+  for (let i = 0; i < N; i++) {
+    const g = newGame(Math.random, 'nem');
+    let c, cards = 0;
+    while ((c = nextCard(g))) { choose(g, c, Math.random() < 0.5 ? 'L' : 'R'); cards++; }
+    console.assert(g.over.win && cards === 17, 'nemocnice: špatný konec nebo počet karet', cards);
+    out[g.over.title] = (out[g.over.title] || 0) + 1;
+  }
+  console.log('\nnemocnice, náhodně:');
+  for (const [t, n] of Object.entries(out).sort((a, b) => b[1] - a[1]))
+    console.log(`  ${(100 * n / N).toFixed(1).padStart(5)} %  ${t}`);
+}
+
 for (const [name, s] of Object.entries(strategies)) {
   const N = 20000, out = {};
   let sadra = 0, cards = 0;

@@ -40,6 +40,9 @@ body[data-day="1"] main::before { opacity: .35; }
 body[data-day="1"][data-ph="hospoda"] main::before { opacity: .08; }
 #hills { position: absolute; left: 50%; bottom: 0; width: 480px; height: 270px; margin-left: -240px; }
 #hillsbg { position: absolute; inset: 0; background: url(img/pozadi.png) 0 0 / 480px 270px no-repeat; image-rendering: pixelated; }
+/* nemocnice: jiná kulisa, bez lanovky a lyžaře */
+body[data-ch="nem"] #hillsbg { background-image: url(img/nemocnice.png); }
+body[data-ch="nem"] :is(.kab, #kour, #lyzar, #okna) { display: none; }
 #hillsbg, #hills .act { transition: filter 1.2s; }
 body[data-ph="rano"] :is(#hillsbg, #hills .act) { filter: sepia(.25) saturate(1.2); }
 body[data-ph="odpo"] :is(#hillsbg, #hills .act) { filter: sepia(.3) saturate(1.3); }

@@ -1,5 +1,5 @@
 // Herní logika bez DOM – dá se pustit i v Node (viz sim.js).
-const DATA = typeof module !== 'undefined' ? require('./cards.js') : { CARDS, SPECIAL, SNB_TEXT, DAY_INTRO };
+const DATA = typeof module !== 'undefined' ? { ...require('./cards.js'), NEM: require('./nemocnice.js') } : { CARDS, SPECIAL, SNB_TEXT, DAY_INTRO, NEM };
 
 const DAYS = 3;
 const SLOTS = ['rano', 'svah', 'bufet', 'svah', 'hospoda'];
@@ -8,9 +8,16 @@ const clamp = v => Math.max(0, Math.min(100, v));
 const pick = (arr, rng) => arr[Math.floor(rng() * arr.length)];
 const hasSnb = c => !!(c.L.snb || c.R.snb);
 
-function newGame(rng = Math.random) {
+// ch = kapitola: 'hory' | 'nem' (nemocnice: sádra od začátku, nedá se prohrát)
+function newGame(rng = Math.random, ch = 'hory') {
+  if (ch === 'nem') return {
+    rng, ch, k: 45, n: 50, p: 50, h: 20,
+    day: 1, slot: 0, sadra: true, diag: true,
+    used: new Set(), queue: [], flags: {},
+    pivo: 0, panak: 0, over: null,
+  };
   return {
-    rng, k: 60, n: 60, p: 85, h: 20,
+    rng, ch, k: 60, n: 60, p: 85, h: 20,
     day: 1, slot: 0, sadra: false, snbToday: false,
     used: new Set(), queue: [], flags: {},
     pivo: 0, panak: 0, over: null,
@@ -36,13 +43,15 @@ function nextCard(g) {
     if (g.day > DAYS) { g.over = ending(g, 'win'); return null; }
     g.h = clamp(g.h - 10);   // vyspal ses
     g.k = clamp(g.k + 10);
-    const text = DATA.DAY_INTRO[g.day][g.sadra ? 'sadra' : 'ok'];
-    return { id: 'den' + g.day, ph: 'den', e: g.day === 2 ? '☀️' : '🌨️', t: text, info: true,
+    const text = g.ch === 'nem' ? DATA.NEM.DAY_INTRO[g.day] : DATA.DAY_INTRO[g.day][g.sadra ? 'sadra' : 'ok'];
+    const e = g.ch === 'nem' ? (g.day === 2 ? '💉' : '🎄') : g.day === 2 ? '☀️' : '🌨️';
+    return { id: 'den' + g.day, ph: 'den', e, t: text, info: true,
              L: { l: 'Jdeme na to' }, R: { l: 'Jdeme na to' } };
   }
 
   const slotIdx = g.slot++;
   const ph = SLOTS[slotIdx];
+  if (g.ch === 'nem') return pick(DATA.NEM.CARDS.filter(c => c.d === g.day && c.s === slotIdx), g.rng);
 
   if (ph === 'rano' && g.flags.sazka && !g.sadra) {
     g.flags.sazka = false;
@@ -92,6 +101,7 @@ function choose(g, card, side) {
   const deltas = {};
   for (const s of STATS) if (g[s] !== before[s]) deltas[s] = g[s] - before[s];
 
+  if (g.ch === 'nem') return { text, deltas, fracture }; // v nemocnici se neprohrává
   if (g.k <= 0) g.over = ending(g, 'k');
   else if (g.n <= 0) g.over = ending(g, 'n');
   else if (g.p <= 0) g.over = ending(g, 'p');
@@ -109,7 +119,23 @@ const LAST = {
   h: 'A tohle už bylo o jedno víc, než bylo zdrávo.',
 };
 
+// Nemocnice končí vždycky doma u stromečku, ukazatele jen určí, jaký ten večer byl.
+function endingNem(g) {
+  const E = (e, title, text) => ({ win: true, e, title, text });
+  if (g.h >= 70) return E('🎄', 'Štědrý večer v mlze',
+    'Jsi doma, to je jisté. Stromeček prý svítil a kapr byl. Nepamatuješ si, co jsi dostala, ani proč jsi dojemně děkovala lustru.');
+  if (g.k <= 35) return E('😴', 'Prospala jsi Ježíška',
+    'Domů jsi dorazila a usnula dřív, než se zazvonilo. Dárky počkaly do rána. Rozbalovat se dají i v pyžamu a jednou rukou.');
+  if (g.p >= 50) return E('📺', 'Znáš strop nazpaměť',
+    'Tři dny jsi počítala kazety na stropě. Doma tě nadchly i ponožky pod stromečkem. Rozbalovala jsi je čtvrt hodiny a schválně.');
+  if (g.n >= 80) return E('🎁', 'Jednoruká Ježíškova pomocnice',
+    'Doma, sešroubovaná a v dobré náladě. Dárky rozbaluješ jednou rukou a zuby. Cukroví se pravačkou jí stejně dobře.');
+  return E('🎁', 'Dárky jednou rukou',
+    'Na Štědrý den jsi doma. Mašle rozvazuješ zuby, papír trháš jednou rukou a nikdo ti neřekne, ať ho šetříš na příští rok.');
+}
+
 function ending(g, why) {
+  if (g.ch === 'nem') return endingNem(g);
   const E = {
     k: { e: '🛷', title: 'Svezli tě v saních',
          text: 'Tělo řeklo dost. Horská služba tě odvezla dolů v saních a upřímně – byla to nejlepší jízda celé dovolené.' },

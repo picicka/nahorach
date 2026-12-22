@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 node "${PXL:-$HOME/.claude/skills/pxl-pixel-art/bin/pxl.js}" build nahorach.px.js "$@"
 mkdir -p ../img
 cp out/sprites/*.png ../img/
-cp out/scenes/pozadi.png ../img/
+cp out/scenes/pozadi.png out/scenes/nemocnice.png ../img/
 cp out/anims/*.png ../img/
 # rastr stmívání po snímcích (dlaždice se musí opakovat, pás to neumí)
 rm ../img/stmivani.png

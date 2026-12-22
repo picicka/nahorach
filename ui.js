@@ -16,6 +16,23 @@
     hospoda: { t: 'Večer v hospodě', i: 4 },
     uraz: { t: 'Úraz' },
   };
+  // nemocnice: jiné popisky částí dne, datum místo čísla dne, jiné ikony
+  const PHASE_NEM = {
+    den: { t: 'Nový den', i: 0 },
+    rano: { t: 'Ranní vizita', i: 0 },
+    svah: { t: 'Dopoledne na pokoji', i: 1 },
+    bufet: { t: 'Oběd', i: 2 },
+    odpo: { t: 'Odpoledne na pokoji', i: 3 },
+    hospoda: { t: 'Noc na oddělení', i: 4 },
+  };
+  const CH = {
+    hory: { tl: ['budik', 'lyze', 'polivka', 'lanovka', 'piva'], ic: { p: 'i_p', h: 'i_h' }, other: 'Zpátky do nemocnice' },
+    nem: { tl: ['budik', 'postel', 'polivka', 'telefon', 'mesic'], ic: { p: 'i_nuda', h: 'i_pil' }, other: 'Vrátit se na hory' },
+  };
+  const nem = () => g.ch === 'nem';
+  const dayName = d => (nem() ? `${21 + d}.${NB}12.` : `Den ${d}`);
+  const statIcon = s => (CH[g.ch].ic[s] || 'i_' + s);
+  const hiBad = s => s === 'h' || (s === 'p' && nem()); // ukazatele, kde víc znamená hůř
   let lastPhase = '';
   // emoji z karet → pixelový obrázek v img/
   const PIC = {
@@ -26,6 +43,7 @@
     '🤝': 'sazka', '🎸': 'kytara', '💸': 'penize', '🫐': 'knedliky', '🌙': 'mesic', '🤕': 'sadra', '🃏': 'karty',
     '🚑': 'zachranka', '🩻': 'rentgen', '💥': 'bum', '🌨️': 'snezi', '🏔️': 'hora', '🚗': 'auto', '🧽': 'houba',
     '😴': 'spanek', '👑': 'koruna', '🦴': 'kost',
+    '📱': 'telefon', '💉': 'kapacka', '🛏️': 'postel', '🎄': 'stromek', '🎁': 'darek', '🔩': 'sroub', '🌡️': 'teplomer', '👘': 'kosile', '📺': 'televize',
   };
   const src = e => `img/${PIC[e] || 'hora'}.png`;
   const icon = name => `<img class="px" src="img/${name}.png" alt="">`;
@@ -70,7 +88,7 @@
   function setStat(el) {
     const s = el.dataset.s;
     el.querySelector('.bar i').style.width = g[s] + '%';
-    el.classList.toggle('warn', s === 'h' ? g.h >= 80 : g[s] <= 20);
+    el.classList.toggle('warn', hiBad(s) ? g[s] >= 80 : g[s] <= 20);
   }
 
   // Ukazatele, které se právě mění (hold), počkají, až do nich doletí číslo z karty.
@@ -79,18 +97,20 @@
     document.body.dataset.drunk = g.h >= 75 ? 2 : g.h >= 50 ? 1 : 0;
     const badge = $('#badge');
     badge.classList.toggle('hidden', !g.sadra);
-    badge.innerHTML = icon('i_sadra') + (g.diag ? ' Levá ruka: roztříštěná' : ' Levá ruka: nějaká divná');
-    if (!g.diag) badge.classList.remove('flash');
-    else if (!badge.classList.contains('flash')) badge.classList.add('flash');
+    const ruka = g.flags.oper ? 'sešroubovaná' : g.diag ? 'roztříštěná' : 'nějaká divná';
+    // zabliká pokaždé, když se stav ruky změní (diagnóza, operace)
+    if (badge.dataset.r !== ruka) { badge.classList.remove('flash'); void badge.offsetWidth; badge.classList.toggle('flash', !!g.diag && !!badge.dataset.r); }
+    badge.dataset.r = ruka;
+    badge.innerHTML = icon('i_sadra') + ' Levá ruka: ' + ruka;
     document.body.dataset.day = Math.min(g.day, ENGINE.DAYS);
   }
 
   // Zvýrazní část dne: obloha, slunce/měsíc, časová osa a cinknutí při změně.
   function setPhase() {
     const key = cur.ph === 'svah' && g.slot - 1 === 3 ? 'odpo' : cur.ph;
-    const ph = PHASE[key];
+    const ph = (nem() ? PHASE_NEM : PHASE)[key];
     const label = (g.sadra && ph.ts) || ph.t;
-    $('#where').textContent = typo(`Den ${g.day} · ${label.toLowerCase()}`);
+    $('#where').textContent = typo(`${dayName(g.day)} · ${label.toLowerCase()}`);
     if (key !== 'uraz') {
       document.body.dataset.ph = key === 'den' ? 'rano' : key;
       document.querySelectorAll('#timeline img').forEach((el, i) => {
@@ -154,7 +174,7 @@
       document.body.classList.add('dawn');
       mid();
       busy = true;
-      t.textContent = typo(`Den ${day}`);
+      t.textContent = dayName(day);
       t.classList.remove('hidden');
       t.animate([{ transform: 'translateY(-60vh)' }, { transform: 'translateY(12px)', offset: 0.7 }, { transform: 'none' }],
         { duration: 380, easing: 'steps(8, end)' });
@@ -213,14 +233,14 @@
     $('#pic').src = src(r.fracture ? '💥' : cur.e);
     card.querySelector('.text').textContent = typo(r.text);
     card.querySelector('.deltas').innerHTML = Object.entries(r.deltas).map(([s, d]) => {
-      const bad = s === 'h' ? d > 0 && g.h >= 60 : d < 0;
-      return `<span data-s="${s}" class="${bad ? 'bad' : ''}">${icon('i_' + s)} ${d > 0 ? '+' : '−'}${Math.abs(d)}</span>`;
+      const bad = hiBad(s) ? d > 0 && g[s] >= 60 : d < 0;
+      return `<span data-s="${s}" class="${bad ? 'bad' : ''}">${icon(statIcon(s))} ${d > 0 ? '+' : '−'}${Math.abs(d)}</span>`;
     }).join('');
     $('#choices').classList.add('hidden');
     $('#btnNext').classList.remove('hidden');
     resetCard();
     const o = cur[side];
-    const sum = Object.entries(r.deltas).reduce((a, [s, d]) => a + (s === 'h' ? 0 : d), 0);
+    const sum = Object.entries(r.deltas).reduce((a, [s, d]) => a + (s === 'h' ? 0 : hiBad(s) ? -d : d), 0);
     if (r.fracture) return fall();
     flyDeltas();
     if (o.pivo || o.panak) SFX.play('drink');
@@ -316,7 +336,12 @@
     $('#endEmoji').src = src(o.e);
     $('#endTitle').textContent = typo(o.title);
     $('#endText').textContent = typo(o.text);
-    const lines = [
+    const lines = nem() ? [
+      ['stromek', 'Na Štědrý den doma'],
+      ['hrnek', `Nemocničních čajů: ${g.pivo}`],
+      ['prasky', `Prášků a vitamínů: ${g.panak}`],
+      ['sroub', 'Šroubů v levé ruce: 7'],
+    ] : [
       ['hora', o.win ? 'Vydržela jsi všechny 3 dny' : `Skončila jsi ${g.day}. den ze 3`],
       ['i_h', `Pivíček: ${g.pivo}`],
       ['panak', `Malých sladkých: ${g.panak}`],
@@ -336,27 +361,39 @@
     $('#endWho').classList.toggle('hidden', !g.shared);
     $('#btnShare').classList.toggle('hidden', !!g.shared);
     $('#btnAgain').textContent = g.shared ? 'Zkusit to taky' : 'Ještě jednou';
+    $('#btnOther').textContent = CH[g.ch].other;
   }
 
   // Výsledek se dá poslat v odkazu: ?v=důvod.sádra.hladinka.piva.malé.den
   const shareUrl = () => {
     const o = g.over, why = o.win ? 'w' : 'knph'.split('').find(s => (s === 'h' ? g.h >= 100 : g[s] <= 0)) || 'n';
-    return `${location.origin}${location.pathname}?v=${[why, g.sadra ? 1 : 0, g.h, g.pivo, g.panak, g.day].join('.')}`;
+    return `${location.origin}${location.pathname}?v=${[why, g.sadra ? 1 : 0, g.h, g.pivo, g.panak, g.day, g.ch, g.k, g.n, g.p].join('.')}`;
   };
   function showShared(v) {
-    const [why, sadra, h, pivo, panak, day] = v.split('.');
+    const [why, sadra, h, pivo, panak, day, ch, k, n, p] = v.split('.');
     if (!/^[wknph]$/.test(why)) return false;
     const num = (x, max) => Math.max(0, Math.min(max, parseInt(x, 10) || 0));
-    g = { shared: true, sadra: sadra === '1', h: num(h, 100), pivo: num(pivo, 99), panak: num(panak, 99), day: Math.max(1, num(day, ENGINE.DAYS)) };
+    // starší odkazy kapitolu nemají → hory
+    g = { shared: true, ch: ch === 'nem' ? 'nem' : 'hory', flags: {}, sadra: sadra === '1', h: num(h, 100), k: num(k, 100), n: num(n, 100), p: num(p, 100),
+      pivo: num(pivo, 99), panak: num(panak, 99), day: Math.max(1, num(day, ENGINE.DAYS)) };
+    setChapter();
     g.over = ENGINE.ending(g, why === 'w' ? 'win' : why);
     if (g.over.win) { document.body.dataset.day = 3; document.body.dataset.ph = 'hospoda'; }
     showEnd();
     return true;
   }
 
-  function start() {
+  // Kulisy a ikony podle kapitoly.
+  function setChapter() {
+    document.body.dataset.ch = g.ch;
+    document.querySelectorAll('#timeline img').forEach((el, i) => { el.src = `img/${CH[g.ch].tl[i]}.png`; });
+    for (const s of ['p', 'h']) document.querySelector(`.stat[data-s="${s}"] img`).src = `img/${statIcon(s)}.png`;
+  }
+
+  function start(ch = 'nem') {
     if (location.search) history.replaceState(null, '', location.pathname);
-    g = ENGINE.newGame();
+    g = ENGINE.newGame(Math.random, ch);
+    setChapter();
     lastPhase = '';
     document.body.dataset.day = 1;
     document.body.dataset.ph = 'rano';
@@ -366,10 +403,12 @@
   const mute = $('#btnMute');
   mute.classList.toggle('off', SFX.muted);
   mute.onclick = () => { mute.classList.toggle('off', SFX.toggle()); SFX.play('good'); };
-  $('#btnStart').onclick = start;
-  $('#btnAgain').onclick = start;
+  $('#btnStart').onclick = () => start();
+  $('#btnAgain').onclick = () => start(g.ch);
+  $('#btnOther').onclick = () => start(nem() ? 'hory' : 'nem');
   $('#btnShare').onclick = async () => {
-    const text = typo(`Na horách: ${g.over.title}. Pivíček ${g.pivo}, malých sladkých ${g.panak}, zlomených rukou ${g.sadra ? 1 : 0}.`);
+    const text = typo(nem() ? `V nemocnici: ${g.over.title}. Čajů ${g.pivo}, prášků ${g.panak}, šroubů 7.`
+      : `Na horách: ${g.over.title}. Pivíček ${g.pivo}, malých sladkých ${g.panak}, zlomených rukou ${g.sadra ? 1 : 0}.`);
     const data = { text, url: shareUrl() };
     try {
       if (navigator.share) await navigator.share(data);

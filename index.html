@@ -23,7 +23,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-day="1" data-ph="rano">
+<body data-day="1" data-ph="rano" data-ch="nem">
 <main>
   <div id="stars" aria-hidden="true"></div>
   <i id="sun" class="spr" aria-hidden="true"></i>
@@ -45,14 +45,15 @@
 
   <section id="start" class="screen">
     <img class="px logo" src="img/ikona-32.png" alt="">
-    <h1>Na horách</h1>
-    <p class="lead">Jsi Zuzana. Máš tři dny, čtyři ukazatele a&nbsp;jedno prkno, na které bys neměla lézt.</p>
+    <p class="who">Na horách · díl druhý</p>
+    <h1>V nemocnici</h1>
+    <p class="lead">Jsi Zuzana. Levá ruka je roztříštěná, čeká tě operace a&nbsp;na Štědrý den chceš být doma.</p>
     <ul class="howto">
       <li><b>‹ ›</b> Švihni kartou doleva, nebo doprava.</li>
-      <li><img class="px" src="img/i_k.png" alt=""><img class="px" src="img/i_n.png" alt=""><img class="px" src="img/i_p.png" alt=""> Kondice, nálada a&nbsp;prachy nesmí spadnout na nulu.</li>
-      <li><img class="px" src="img/i_h.png" alt=""> Hladinka naopak nesmí přetéct.</li>
+      <li><img class="px" src="img/i_k.png" alt=""><img class="px" src="img/i_n.png" alt=""> Kondice a&nbsp;nálada ať drží nahoře.</li>
+      <li><img class="px" src="img/i_nuda.png" alt=""><img class="px" src="img/i_pil.png" alt=""> Nuda a&nbsp;oblbováky ať nepřetečou.</li>
     </ul>
-    <button id="btnStart" class="big">Vyrazit na hory</button>
+    <button id="btnStart" class="big">Jít na příjem</button>
   </section>
 
   <section id="game" class="screen hidden">
@@ -105,6 +106,7 @@
     <ul class="howto" id="endList"></ul>
     <button id="btnAgain" class="big">Ještě jednou</button>
     <button id="btnShare" class="ghost">Pochlubit se</button>
+    <button id="btnOther" class="ghost">Vrátit se na hory</button>
   </section>
 </main>
 
@@ -115,6 +117,7 @@
 <div id="wipeTitle" class="hidden" aria-hidden="true"></div>
 
 <script src="cards.js"></script>
+<script src="nemocnice.js"></script>
 <script src="engine.js"></script>
 <script src="sfx.js"></script>
 <script src="ui.js"></script>
