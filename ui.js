@@ -107,7 +107,7 @@
 
   // Zvýrazní část dne: obloha, slunce/měsíc, časová osa a cinknutí při změně.
   function setPhase() {
-    const key = cur.ph === 'svah' && g.slot - 1 === 3 ? 'odpo' : cur.ph;
+    const key = !nem() && cur.ph === 'svah' && g.slot - 1 === 3 ? 'odpo' : cur.ph;
     const ph = (nem() ? PHASE_NEM : PHASE)[key];
     const label = (g.sadra && ph.ts) || ph.t;
     $('#where').textContent = typo(`${dayName(g.day)} · ${label.toLowerCase()}`);
@@ -349,6 +349,7 @@
     ];
     $('#endList').innerHTML = lines.map(([i, l], n) => `<li style="--i:${n}">${icon(i)} ${typo(l)}</li>`).join('');
     document.body.dataset.drunk = 0;
+    if (nem()) document.body.dataset.ph = 'hospoda'; // propouští se odpoledne, u stromečku je už večer
     $('#end').classList.toggle('lose', !o.win);
     // výhra: prší pivní zátky a vločky
     $('#confetti').innerHTML = !o.win || calm ? '' : Array.from({ length: 28 }, (_, n) =>

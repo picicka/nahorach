@@ -36,7 +36,9 @@ function nextCard(g) {
   if (g.over) return null;
   if (g.queue.length) return g.queue.shift();
 
-  if (g.slot >= SLOTS.length) {
+  // nemocnice nemá pevný počet částí dne: den končí, když dojdou jeho karty
+  const nemCard = g.ch === 'nem' && DATA.NEM.CARDS.find(c => c.d === g.day && c.s === g.slot);
+  if (g.ch === 'nem' ? !nemCard : g.slot >= SLOTS.length) {
     g.day++;
     g.slot = 0;
     g.snbToday = false;
@@ -51,7 +53,7 @@ function nextCard(g) {
 
   const slotIdx = g.slot++;
   const ph = SLOTS[slotIdx];
-  if (g.ch === 'nem') return pick(DATA.NEM.CARDS.filter(c => c.d === g.day && c.s === slotIdx), g.rng);
+  if (nemCard) return nemCard;
 
   if (ph === 'rano' && g.flags.sazka && !g.sadra) {
     g.flags.sazka = false;
@@ -122,7 +124,7 @@ const LAST = {
 // Nemocnice končí vždycky doma u stromečku, ukazatele jen určí, jaký ten večer byl.
 function endingNem(g) {
   const E = (e, title, text) => ({ win: true, e, title, text });
-  if (g.h >= 70) return E('🎄', 'Štědrý večer v mlze',
+  if (g.h >= 80) return E('🎄', 'Štědrý večer v mlze',
     'Jsi doma, to je jisté. Stromeček prý svítil a kapr byl. Nepamatuješ si, co jsi dostala, ani proč jsi dojemně děkovala lustru.');
   if (g.k <= 35) return E('😴', 'Prospala jsi Ježíška',
     'Domů jsi dorazila a usnula dřív, než se zazvonilo. Dárky počkaly do rána. Rozbalovat se dají i v pyžamu a jednou rukou.');
